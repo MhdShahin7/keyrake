@@ -1,0 +1,57 @@
+name: KeyRake Secret History Scan
+description: Scan full git history for exposed secrets, map commit/branch/tag blast radius, emit SARIF and a Markdown summary.
+branding:
+  icon: lock
+  color: red
+inputs:
+  path:
+    description: Path inside the repository to scan
+    required: false
+    default: '.'
+  fail-on:
+    description: Risk level that sets exit_code=1 (critical|high|medium|low|none)
+    required: false
+    default: high
+  sarif-out:
+    description: Output path for SARIF 2.1.0
+    required: false
+    default: keyrake.sarif
+  summary-out:
+    description: Output path for the Markdown job summary
+    required: false
+    default: keyrake-summary.md
+  include-worktree:
+    description: Also scan current working-tree files
+    required: false
+    default: 'false'
+outputs:
+  exit_code:
+    description: '1 when findings meet fail-on, 0 otherwise (2 on tool error)'
+    value: ${{ steps.scan.outputs.exit_code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install KeyRake
+      shell: bash
+      run: pip install "${{ github.action_path }}"
+    - name: Scan git history
+      id: scan
+      shell: bash
+      run: |
+        set +e
+        EXTRA=""
+        if [ "${{ inputs.include-worktree }}" = "true" ]; then EXTRA="--include-worktree"; fi
+        keyrake scan "${{ inputs.path }}" \
+          --format sarif --out "${{ inputs.sarif-out }}" \
+          --summary-md "${{ inputs.summary-out }}" \
+          --fail-on "${{ inputs.fail-on }}" $EXTRA
+        STATUS=$?
+        echo "exit_code=$STATUS" >> "$GITHUB_OUTPUT"
+        if [ -f "${{ inputs.summary-out }}" ]; then
+          cat "${{ inputs.summary-out }}" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        if [ "$STATUS" -ge 2 ]; then exit "$STATUS"; fi
+        exit 0

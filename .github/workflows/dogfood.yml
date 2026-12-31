@@ -1,0 +1,30 @@
+name: KeyRake dogfood
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  keyrake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # required: full history, otherwise old blobs are invisible
+      - uses: ./
+        id: keyrake
+        with:
+          fail-on: high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keyrake-sarif
+          path: keyrake.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: keyrake.sarif
+      - name: Enforce secret gate
+        if: steps.keyrake.outputs.exit_code == '1'
+        run: |
+          echo "::error::KeyRake found secrets above the configured risk threshold."
+          exit 1

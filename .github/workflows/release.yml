@@ -1,0 +1,23 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and build single-file executable
+        run: |
+          python -m pip install . pyinstaller
+          $entry = (python -c "import keyrake.__main__ as m; print(m.__file__)")
+          pyinstaller --onefile --name keyrake "$entry"
+      - name: Attach executable to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$env:GITHUB_REF_NAME" dist/keyrake.exe --generate-notes
