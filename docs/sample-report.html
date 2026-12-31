@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyRake — Secret Exposure Report</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--red:#f85149;--org:#d29922;--yel:#e3b341;--blu:#58a6ff;--grn:#3fb950}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 24px 80px}
+h1{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--mut);margin-bottom:26px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card b{display:block;font-size:26px;line-height:1.2}.card span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.crit b{color:var(--red)}.high b{color:var(--org)}.med b{color:var(--yel)}.low b{color:var(--grn)}
+.notice{background:#3b2214;border:1px solid #9e4c1d;border-radius:8px;padding:12px 16px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em;background:#10161e}
+tr:last-child td{border-bottom:0}
+code{background:#21262d;padding:2px 6px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace}
+.risk{font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px;display:inline-block}
+.risk.Critical{background:#4a171b;color:#ff7b72}.risk.High{background:#422a0d;color:#f0b64b}
+.risk.Medium{background:#3b300d;color:#e3b341}.risk.Low{background:#12341f;color:#56d364}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:14px;padding:14px 18px}
+summary{cursor:pointer;font-weight:600}.run{margin:12px 0 0;padding:14px;background:#0a0e13;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;font:12.5px/1.6 ui-monospace,Consolas,monospace;color:#c9d1d9}
+.clean{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px;color:var(--grn)}
+footer{color:var(--mut);font-size:12px;margin-top:30px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>KeyRake — Secret Exposure Report</h1>
+<div class="sub">Repository: <code>&lt;demo-repo&gt;</code> · HEAD <code>3af4d08867cb</code> · 10 objects · 1.22s</div>
+
+<div class="cards">
+<div class="card crit"><b>0</b><span>Critical</span></div>
+<div class="card high"><b>3</b><span>High</span></div>
+<div class="card med"><b>0</b><span>Medium</span></div>
+<div class="card low"><b>0</b><span>Low</span></div>
+<div class="card"><b>4</b><span>Blobs scanned</span></div>
+</div>
+<h2>Exposure map</h2><table><thead><tr><th>Risk</th><th>Rule</th><th>Provider</th><th>Masked</th><th>Location</th><th>In HEAD</th><th>Commits</th><th>Branches</th><th>Tags</th></tr></thead><tbody><tr><td><span class="risk High">High</span></td><td><code>KR-GITHUB-TOKEN</code></td><td>GitHub</td><td><code>ghp_…9X2F</code></td><td><code>app_config.py:2</code></td><td>False</td><td>2</td><td>legacy/stripe, main</td><td>v0.1.0</td></tr><tr><td><span class="risk High">High</span></td><td><code>KR-AWS-ACCESS</code></td><td>AWS access key ID</td><td><code>AK…BBBB</code></td><td><code>app_config.py:3</code></td><td>False</td><td>2</td><td>legacy/stripe, main</td><td>v0.1.0</td></tr><tr><td><span class="risk High">High</span></td><td><code>KR-STRIPE</code></td><td>Stripe live key</td><td><code>sk_…CCCC</code></td><td><code>billing.py:1</code></td><td>False</td><td>1</td><td>legacy/stripe</td><td>-</td></tr></tbody></table><details><summary>#1 High — GitHub <code>ghp_…9X2F</code> · score 74</summary><p>Introduced in <code>e6dfbda99381</code> (2027-01-01, KeyRake Demo) · SHA-256 <code>ddbef76f6779751a…</code> · GitHub signature</p><pre class="run">1. ROTATE FIRST: revoke ghp_…9X2F at the provider (https://github.com/settings/tokens). Deleting a commit does not invalidate an exposed credential.
+2. Remove the value from app_config.py:2 and load it from an environment variable; add .env to .gitignore if it is not already ignored.
+3. The secret is no longer in HEAD, but remains reachable in git history.
+4. Purge history: pip install git-filter-repo then git filter-repo --invert-paths --path app_config.py (use --replace-text .keyrake/expressions.txt instead if the file must be kept)
+5. Reachable from legacy/stripe, main, v0.1.0; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.
+6. If the repository was public, treat the secret as compromised regardless of purge; check the provider&#x27;s audit log and re-run keyrake scan . to verify.</pre></details><details><summary>#2 High — AWS access key ID <code>AK…BBBB</code> · score 74</summary><p>Introduced in <code>e6dfbda99381</code> (2027-01-01, KeyRake Demo) · SHA-256 <code>cd9365432a1ea8d1…</code> · AWS access key ID signature</p><pre class="run">1. ROTATE FIRST: revoke AK…BBBB at the provider (https://console.aws.amazon.com/iam/home#/security_credentials). Deleting a commit does not invalidate an exposed credential.
+2. Remove the value from app_config.py:3 and load it from an environment variable; add .env to .gitignore if it is not already ignored.
+3. The secret is no longer in HEAD, but remains reachable in git history.
+4. Purge history: pip install git-filter-repo then git filter-repo --invert-paths --path app_config.py (use --replace-text .keyrake/expressions.txt instead if the file must be kept)
+5. Reachable from legacy/stripe, main, v0.1.0; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.
+6. If the repository was public, treat the secret as compromised regardless of purge; check the provider&#x27;s audit log and re-run keyrake scan . to verify.</pre></details><details><summary>#3 High — Stripe live key <code>sk_…CCCC</code> · score 63</summary><p>Introduced in <code>132bb2415993</code> (2027-01-01, KeyRake Demo) · SHA-256 <code>94397d70d776679b…</code> · Stripe live key signature</p><pre class="run">1. ROTATE FIRST: revoke sk_…CCCC at the provider (https://dashboard.stripe.com/apikeys). Deleting a commit does not invalidate an exposed credential.
+2. Remove the value from billing.py:1 and load it from an environment variable; add .env to .gitignore if it is not already ignored.
+3. The secret is no longer in HEAD, but remains reachable in git history.
+4. Purge history: pip install git-filter-repo then git filter-repo --invert-paths --path billing.py (use --replace-text .keyrake/expressions.txt instead if the file must be kept)
+5. Reachable from legacy/stripe; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.
+6. If the repository was public, treat the secret as compromised regardless of purge; check the provider&#x27;s audit log and re-run keyrake scan . to verify.</pre></details>
+<footer>Generated by KeyRake 0.1.0 — secrets are never included in this report.</footer>
+</div></body></html>
