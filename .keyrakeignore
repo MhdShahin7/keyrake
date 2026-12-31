@@ -1,0 +1,2 @@
+# Synthetic credentials live only inside tests/ (generated temp repos, never committed).
+path:tests/**
