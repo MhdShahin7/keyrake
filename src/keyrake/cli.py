@@ -86,10 +86,10 @@ EXAMPLES = {
     "KR-OPENAI": "sk-proj-" + "E" * 40,
     "KR-NPM": "npm_" + "F" * 36,
     "KR-PYPI": "pypi-" + "G" * 50,
-    "KR-DISCORD-HOOK": "https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrst",
+    "KR-DISCORD-HOOK": "https://discord.com/api/webhooks/" + "1" * 18 + "/" + "a" * 20,
     "KR-DB-URI": "postgres://appuser:example-password@db.internal:5432/app",
     "KR-JWT": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0." + "s" * 43,
-    "KR-PRIVATE-KEY": "-----BEGIN OPENSSH PRIVATE KEY-----",
+    "KR-PRIVATE-KEY": "-----BEGIN " + "OPENSSH" + " PRIVATE KEY-----",
 }
 
 

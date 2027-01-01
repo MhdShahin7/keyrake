@@ -1,2 +1,7 @@
 # Synthetic credentials live only inside tests/ (generated temp repos, never committed).
 path:tests/**
+
+# Documented synthetic provider-shaped examples in cli.py EXAMPLES (non-functional)
+sha256:03d104c669e3c7b6be7f989db8b12c8b910d3be8c1e2a73c9369d3cc0ba803b5
+sha256:13901b6948a38e5da19dbd8b1c1f868901775fd22e4c9cea51e0719aaa2f08c2
+
