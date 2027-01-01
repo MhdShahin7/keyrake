@@ -7,7 +7,7 @@ import time
 from . import entropy, remediate, report
 from .detect import IgnoreSpec, Finding, detect_content
 from .gitindex import CommitInfo, GitRepo
-from .trail import RISK_ORDER, EnrichedFinding, build_trail
+from .trail import RISK_ORDER, EnrichedFinding, Trail, build_trail, score_risk
 
 
 @dataclass
@@ -98,6 +98,48 @@ def scan(path: str | os.PathLike[str] = ".", options: ScanOptions | None = None)
 
     fail = should_fail(result, opts.fail_on)
     return result, fail
+
+
+def scan_staged(
+    path: str | os.PathLike[str] = ".",
+    options: ScanOptions | None = None,
+) -> report.ScanResult:
+    """Scan only blobs staged in the git index — fast enough for a pre-commit hook."""
+    opts = options or ScanOptions()
+    started = time.monotonic()
+    repo = GitRepo(path)
+    ignore = IgnoreSpec.from_file(opts.ignore_file or os.path.join(repo.root, ".keyrakeignore"))
+    max_bytes = max(1, opts.max_blob_mb) * 1024 * 1024
+    staged = repo.staged_files()
+    raw: list[Finding] = []
+    for rel in staged:
+        data = repo.index_content(rel)
+        if data is None or len(data) > max_bytes:
+            continue
+        raw.extend(detect_content(
+            data, rel.replace("\\", "/"), ignore,
+            entropy_base64_threshold=opts.entropy_base64_threshold,
+            entropy_hex_threshold=opts.entropy_hex_threshold,
+        ))
+    enriched: list[EnrichedFinding] = []
+    for f in _dedupe(raw):
+        score, risk = score_risk(f, [], [], [], False)
+        enriched.append(EnrichedFinding(
+            finding=f,
+            trail=Trail(introduced=None, commits=[], branches=[], tags=[],
+                        in_head=False, score=score, risk=risk),
+        ))
+    enriched.sort(key=lambda item: (-item.trail.score, item.finding.path, item.finding.line))
+    result = report.ScanResult(
+        repo_root=repo.root,
+        head=repo.head(),
+        scanned_objects=len(staged),
+        scanned_blobs=len(staged),
+        duration_s=time.monotonic() - started,
+        findings=enriched,
+        shallow=False,
+    )
+    return result, should_fail(result, opts.fail_on)
 
 
 def should_fail(result: report.ScanResult, fail_on: str) -> bool:

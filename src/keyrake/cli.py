@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from . import __version__, demo, report, scanner
+from . import __version__, demo, hook, report, scanner
 from .gitindex import GitError
 from .rules import RULES
 
@@ -39,8 +39,36 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--report-dir", default=None,
                         help="write console/json/md/html/sarif demo reports + DEMO-REPO.txt into this folder")
 
+    p_staged = sub.add_parser("staged", help="scan only staged blobs (pre-commit mode)")
+    p_staged.add_argument("path", nargs="?", default=".")
+    p_staged.add_argument("--format", choices=["console", "json", "md", "html", "sarif"], default="console")
+    p_staged.add_argument("--out", default=None)
+    p_staged.add_argument("--fail-on", choices=["critical", "high", "medium", "low", "none"], default="high")
+    p_staged.add_argument("--ignore-file", default=None)
+    p_staged.add_argument("--no-color", action="store_true")
+
+    p_hook = sub.add_parser("install-hook", help="install or remove the pre-commit hook")
+    p_hook.add_argument("path", nargs="?", default=".")
+    p_hook.add_argument("--uninstall", action="store_true")
+    p_hook.add_argument("--force", action="store_true", help="replace an existing pre-commit hook")
+    p_hook.add_argument("--fail-on", choices=["critical", "high", "medium", "low"], default="high")
+
     sub.add_parser("rules", help="list detection rules")
     return parser
+
+
+def _emit(result, fmt: str, out: str | None, no_color: bool = False) -> None:
+    if fmt == "sarif":
+        import json as _json
+        from .sarif import render_sarif
+        content = _json.dumps(render_sarif(result), indent=2, ensure_ascii=False)
+        if out:
+            with open(out, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(content + "\n")
+        else:
+            print(content)
+    else:
+        report.write_report(result, fmt, out, no_color=no_color)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -50,6 +78,29 @@ def main(argv: list[str] | None = None) -> int:
         for rule in RULES:
             print(f"{rule.id:22s} {rule.severity:8s} {rule.confidence:7s} {rule.provider}")
         return 0
+
+    if args.command == "install-hook":
+        try:
+            from .gitindex import GitRepo
+            repo = GitRepo(args.path)
+            target = (hook.uninstall_hook(repo.root) if args.uninstall
+                      else hook.install_hook(repo.root, args.fail_on, args.force))
+        except (GitError, hook.HookError, OSError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(f"{'Removed' if args.uninstall else 'Installed'} {target}")
+        return 0
+
+    if args.command == "staged":
+        try:
+            result, should_fail = scanner.scan_staged(args.path, scanner.ScanOptions(
+                fail_on=args.fail_on, ignore_file=args.ignore_file,
+            ))
+        except (GitError, OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        _emit(result, args.format, args.out, no_color=args.no_color)
+        return 1 if should_fail else 0
 
     cleanup = False
     demo_root = None
@@ -83,19 +134,9 @@ def main(argv: list[str] | None = None) -> int:
             print("Demo report bundle:")
             for filename, target in written.items():
                 print(f"  {filename:20s} {target}")
-        if args.format == "sarif":
-            import json as _json
-            from .sarif import render_sarif
-            content = _json.dumps(render_sarif(result), indent=2, ensure_ascii=False)
-            if args.out:
-                with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
-                    fh.write(content + "\n")
-            else:
-                print(content)
-        else:
-            report.write_report(result, args.format, args.out, no_color=getattr(args, "no_color", False))
+        _emit(result, args.format, args.out, no_color=getattr(args, "no_color", False))
         return 1 if should_fail else 0
-    except (GitError, OSError, ValueError) as exc:
+    except (GitError, hook.HookError, OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     finally:

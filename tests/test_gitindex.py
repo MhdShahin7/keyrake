@@ -39,6 +39,13 @@ class GitIndexTests(unittest.TestCase):
         self.assertEqual(len(commits), 2)  # added in c1, removed in c2
         self.assertIn("v0.1.0", self.repo.tags_containing(commits[-1].sha))
 
+    def test_staged_files_and_index_content(self):
+        self.assertEqual(self.repo.staged_files(), [])
+        helpers.write(self.root, "new.env", "HELLO=world\n")
+        helpers.git(self.root, "add", "new.env")
+        self.assertIn("new.env", self.repo.staged_files())
+        self.assertEqual(self.repo.index_content("new.env"), b"HELLO=world\n")
+
     def test_worktree_files(self):
         files = self.repo.worktree_files()
         self.assertIn("README.md", files)

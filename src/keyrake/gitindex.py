@@ -121,6 +121,15 @@ class GitRepo:
             return None
         return self._run_bytes("cat-file", "blob", f"HEAD:{path}")
 
+    def staged_files(self) -> list[str]:
+        """Paths added/copied/modified in the git index (for pre-commit scanning)."""
+        out = self._run("diff", "--cached", "--name-only", "--diff-filter=ACM", "-z")
+        return [p for p in out.split("\0") if p]
+
+    def index_content(self, path: str) -> bytes | None:
+        """Blob bytes currently staged in the index for `path`."""
+        return self._run_bytes("show", f":{path}")
+
     def worktree_files(self) -> list[str]:
         out = self._run("ls-files", "--cached", "--others", "--exclude-standard", "-z")
         return [p for p in out.split("\0") if p]
