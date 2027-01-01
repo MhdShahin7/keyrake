@@ -5,11 +5,11 @@
     "version": "0.1.0"
   },
   "repo_root": "<demo-repo>",
-  "head": "d597ab2b7de50d3fb61278509b2258cdc98b04f7",
+  "head": "fefba2095bc350887eabdeb4aaa4db75fcc7dfbc",
   "shallow": false,
   "scanned_objects": 10,
   "scanned_blobs": 4,
-  "duration_s": 9.511,
+  "duration_s": 5.596,
   "counts": {
     "Critical": 1,
     "High": 3,
@@ -30,20 +30,20 @@
       "rotate_url": "https://console.cloud.google.com/apis/credentials",
       "reason": "Google API key signature",
       "runbook": [
-        "1. ROTATE FIRST: revoke `AI…DDDD` at the provider (https://console.cloud.google.com/apis/credentials). Deleting a commit does not invalidate an exposed credential.",
-        "2. Remove the value from `config.py:2` and load it from an environment variable; add `.env` to `.gitignore` if it is not already ignored.",
-        "3. The secret is STILL in HEAD. Fix the current file before rewriting history.",
-        "4. Purge history: `pip install git-filter-repo` then `git filter-repo --invert-paths --path config.py` (use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)",
-        "5. Reachable from legacy/stripe, main; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
-        "6. If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
+        "ROTATE FIRST: revoke `AI…DDDD` at the provider (https://console.cloud.google.com/apis/credentials). Deleting a commit does not invalidate an exposed credential.",
+        "Remove the value from `config.py:2` and load it from an environment variable; add `.env` to `.gitignore` if it is not already ignored.",
+        "The secret is STILL in HEAD. Fix the current file before rewriting history.",
+        "Purge history: `pip install git-filter-repo` then `git filter-repo --invert-paths --path config.py` (use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)",
+        "Reachable from legacy/stripe, main; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
+        "If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
       ],
-      "introduced_commit": "d597ab2b7de50d3fb61278509b2258cdc98b04f7",
-      "introduced_date": "2027-01-01T22:35:27+05:30",
+      "introduced_commit": "fefba2095bc350887eabdeb4aaa4db75fcc7dfbc",
+      "introduced_date": "2027-01-01T23:10:02+05:30",
       "introduced_author": "KeyRake Demo",
       "introduced_subject": "remove hardcoded secrets from current tree",
       "commit_url": "",
       "commits": [
-        "d597ab2b7de50d3fb61278509b2258cdc98b04f7"
+        "fefba2095bc350887eabdeb4aaa4db75fcc7dfbc"
       ],
       "commit_count": 1,
       "branches": [
@@ -68,21 +68,21 @@
       "rotate_url": "https://github.com/settings/tokens",
       "reason": "GitHub signature",
       "runbook": [
-        "1. ROTATE FIRST: revoke `ghp_…9X2F` at the provider (https://github.com/settings/tokens). Deleting a commit does not invalidate an exposed credential.",
-        "2. Remove the value from `app_config.py:2` and load it from an environment variable; add `.env` to `.gitignore` if it is not already ignored.",
-        "3. The secret is no longer in HEAD, but remains reachable in git history.",
-        "4. Purge history: `pip install git-filter-repo` then `git filter-repo --invert-paths --path app_config.py` (use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)",
-        "5. Reachable from legacy/stripe, main, v0.1.0; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
-        "6. If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
+        "ROTATE FIRST: revoke `ghp_…9X2F` at the provider (https://github.com/settings/tokens). Deleting a commit does not invalidate an exposed credential.",
+        "Remove the value from `app_config.py:2` and load it from an environment variable; add `.env` to `.gitignore` if it is not already ignored.",
+        "The secret is no longer in HEAD, but remains reachable in git history.",
+        "Purge history: `pip install git-filter-repo` then `git filter-repo --invert-paths --path app_config.py` (use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)",
+        "Reachable from legacy/stripe, main, v0.1.0; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
+        "If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
       ],
-      "introduced_commit": "03f75b87ced2a0da29a9e73c1c36daf2b6b8ecf9",
-      "introduced_date": "2027-01-01T22:35:26+05:30",
+      "introduced_commit": "f08cee0b6a5d4682304e5fbed5e25dc3943b6bc0",
+      "introduced_date": "2027-01-01T23:10:01+05:30",
       "introduced_author": "KeyRake Demo",
       "introduced_subject": "add application config with hardcoded credentials",
       "commit_url": "",
       "commits": [
-        "d597ab2b7de50d3fb61278509b2258cdc98b04f7",
-        "03f75b87ced2a0da29a9e73c1c36daf2b6b8ecf9"
+        "fefba2095bc350887eabdeb4aaa4db75fcc7dfbc",
+        "f08cee0b6a5d4682304e5fbed5e25dc3943b6bc0"
       ],
       "commit_count": 2,
       "branches": [
@@ -109,21 +109,21 @@
       "rotate_url": "https://console.aws.amazon.com/iam/home#/security_credentials",
       "reason": "AWS access key ID signature",
       "runbook": [
-        "1. ROTATE FIRST: revoke `AK…BBBB` at the provider (https://console.aws.amazon.com/iam/home#/security_credentials). Deleting a commit does not invalidate an exposed credential.",
-        "2. Remove the value from `app_config.py:3` and load it from an environment variable; add `.env` to `.gitignore` if it is not already ignored.",
-        "3. The secret is no longer in HEAD, but remains reachable in git history.",
-        "4. Purge history: `pip install git-filter-repo` then `git filter-repo --invert-paths --path app_config.py` (use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)",
-        "5. Reachable from legacy/stripe, main, v0.1.0; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
-        "6. If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
+        "ROTATE FIRST: revoke `AK…BBBB` at the provider (https://console.aws.amazon.com/iam/home#/security_credentials). Deleting a commit does not invalidate an exposed credential.",
+        "Remove the value from `app_config.py:3` and load it from an environment variable; add `.env` to `.gitignore` if it is not already ignored.",
+        "The secret is no longer in HEAD, but remains reachable in git history.",
+        "Purge history: `pip install git-filter-repo` then `git filter-repo --invert-paths --path app_config.py` (use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)",
+        "Reachable from legacy/stripe, main, v0.1.0; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
+        "If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
       ],
-      "introduced_commit": "03f75b87ced2a0da29a9e73c1c36daf2b6b8ecf9",
-      "introduced_date": "2027-01-01T22:35:26+05:30",
+      "introduced_commit": "f08cee0b6a5d4682304e5fbed5e25dc3943b6bc0",
+      "introduced_date": "2027-01-01T23:10:01+05:30",
       "introduced_author": "KeyRake Demo",
       "introduced_subject": "add application config with hardcoded credentials",
       "commit_url": "",
       "commits": [
-        "d597ab2b7de50d3fb61278509b2258cdc98b04f7",
-        "03f75b87ced2a0da29a9e73c1c36daf2b6b8ecf9"
+        "fefba2095bc350887eabdeb4aaa4db75fcc7dfbc",
+        "f08cee0b6a5d4682304e5fbed5e25dc3943b6bc0"
       ],
       "commit_count": 2,
       "branches": [
@@ -150,20 +150,20 @@
       "rotate_url": "https://dashboard.stripe.com/apikeys",
       "reason": "Stripe live key signature",
       "runbook": [
-        "1. ROTATE FIRST: revoke `sk_…CCCC` at the provider (https://dashboard.stripe.com/apikeys). Deleting a commit does not invalidate an exposed credential.",
-        "2. Remove the value from `billing.py:1` and load it from an environment variable; add `.env` to `.gitignore` if it is not already ignored.",
-        "3. The secret is no longer in HEAD, but remains reachable in git history.",
-        "4. Purge history: `pip install git-filter-repo` then `git filter-repo --invert-paths --path billing.py` (use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)",
-        "5. Reachable from legacy/stripe; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
-        "6. If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
+        "ROTATE FIRST: revoke `sk_…CCCC` at the provider (https://dashboard.stripe.com/apikeys). Deleting a commit does not invalidate an exposed credential.",
+        "Remove the value from `billing.py:1` and load it from an environment variable; add `.env` to `.gitignore` if it is not already ignored.",
+        "The secret is no longer in HEAD, but remains reachable in git history.",
+        "Purge history: `pip install git-filter-repo` then `git filter-repo --invert-paths --path billing.py` (use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)",
+        "Reachable from legacy/stripe; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
+        "If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
       ],
-      "introduced_commit": "d902dba9a7bed18c05d38dffd4bcbb9993877cce",
-      "introduced_date": "2027-01-01T22:35:28+05:30",
+      "introduced_commit": "c9c07f8e3b603e3156b0c2952fd6251b99241aed",
+      "introduced_date": "2027-01-01T23:10:03+05:30",
       "introduced_author": "KeyRake Demo",
       "introduced_subject": "add legacy billing integration",
       "commit_url": "",
       "commits": [
-        "d902dba9a7bed18c05d38dffd4bcbb9993877cce"
+        "c9c07f8e3b603e3156b0c2952fd6251b99241aed"
       ],
       "commit_count": 1,
       "branches": [
