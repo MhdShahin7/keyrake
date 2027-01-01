@@ -31,6 +31,7 @@ cd keyrake
 python -m pip install -e .
 
 keyrake demo                 # builds a seeded demo repo with 3 historical secrets and scans it
+keyrake demo --report-dir demo-output   # + console/json/md/html/sarif reports in demo-output/
 keyrake scan .               # scan any repository you are inside of
 keyrake scan /path/to/repo --format html --out report.html
 keyrake scan . --format sarif --out keyrake.sarif --fail-on high
