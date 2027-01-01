@@ -152,6 +152,9 @@ HTML_TEMPLATE = """<!doctype html>
 .wrap{max-width:1120px;margin:0 auto;padding:28px clamp(16px,3vw,36px) 72px}
 h1{margin:0 0 6px;font:600 24px/1.2 var(--sans)}h2{margin:26px 0 10px;font:600 12px var(--mono);color:var(--mut);letter-spacing:.04em}
 .sub{font:12px/1.6 var(--mono);color:var(--mut);margin-bottom:18px;overflow-wrap:anywhere}
+.pages{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.pages a{font:14px var(--sans);color:var(--text);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 12px}
+.pages a:hover{border-color:var(--ring);color:var(--ring)}
 .sub code{font:inherit;color:var(--text)}
 .dist{height:8px;background:var(--surface);border-radius:2px;overflow:hidden;display:flex;margin-bottom:10px}
 .dist span{display:block;height:100%}.dist .d-crit{background:var(--crit)}.dist .d-high{background:var(--high)}.dist .d-med{background:var(--med)}.dist .d-low{background:var(--green)}
@@ -181,6 +184,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font:12
 </style>
 </head>
 <body><div class="wrap">
+__NAV__
 <h1>KeyRake: Secret Exposure Report</h1>
 <div class="sub">Repository: <code>__REPO__</code>, HEAD <code>__HEAD__</code>, __SUMMARY__</div>
 __SHALLOW__
@@ -192,7 +196,7 @@ __BODY__
 """
 
 
-def render_html(result: ScanResult) -> str:
+def render_html(result: ScanResult, nav_html: str = "") -> str:
     counts = result.counts()
     esc = html.escape
     total = max(1, len(result.findings))
@@ -209,6 +213,7 @@ def render_html(result: ScanResult) -> str:
         .replace("__SUMMARY__", esc(f"{result.scanned_blobs} unique blobs, {result.duration_s:.2f}s")) \
         .replace("__DIST__", "".join(dist_parts)) \
         .replace("__LEGEND__", "".join(legend_parts)) \
+        .replace("__NAV__", nav_html) \
         .replace("__VERSION__", esc(__version__))
 
     shallow = (

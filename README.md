@@ -5,7 +5,7 @@
 
 > A secret deleted in the latest commit still lives in git history — in old blobs, forks, clones and GitHub cached commits. KeyRake finds every copy, traces which commit introduced it, maps every branch and tag that still reaches it, and gives the exact rotate → remove → purge → verify runbook. A pre-commit hook stops the next one from getting in.
 
-**Live interactive demo:** https://mhdShahin7.github.io/keyrake/ (method and provenance on its [how-it-works subpage](https://mhdshahin7.github.io/keyrake/how-it-works.html))
+**Live interactive demo:** https://mhdShahin7.github.io/keyrake/ (a clickable nav row reaches the [how-it-works subpage](https://mhdshahin7.github.io/keyrake/how-it-works.html), static report, scan JSON, GitHub repo and Release)
 Built for **SOSC Recruitment Round 3 — Challenge 3 (Open Innovation)**. Zero runtime dependencies; Python 3.10+ and `git`.
 
 ## The problem
