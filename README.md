@@ -20,6 +20,8 @@ The main logic has no HTTP or UI imports. Five stages plus prevention:
 4. **Remediate** — ordered runbook: rotate at the provider **first**, remove from source and `.gitignore`, generate exact `git filter-repo` commands, force-push/re-clone guidance, verification.
 5. **Report & gate** — console, JSON, Markdown, standalone HTML, and SARIF 2.1.0 for the GitHub Security tab; `--fail-on` turns findings into a CI exit code.
 6. **Prevent** — `keyrake staged` scans only staged blobs, and `keyrake install-hook` installs that as a pre-commit hook. Full lifecycle: **prevent → detect → trace → remediate → verify**.
+7. **Purge for real** — `keyrake verify <fingerprint>` proves a value is gone from history; `keyrake purge <fingerprint>` plans a `git filter-repo` rewrite, and `--execute` creates a full bundle backup, rewrites, and re-verifies.
+8. **Go deeper** — `--include-dangling` scans reflogs and unreachable objects; a clean-blob cache makes repeat scans fast; the Action can post an updated Markdown comment on pull requests; reports export to CSV and JUnit XML; `keyrake init`, `explain`, `report`, `rules-json` and shell completions round out the CLI.
 
 **Privacy by design:** 100% local and offline. Reports contain only masked previews (`ghp_…9X2F`) and SHA-256 fingerprints — never the raw secret. Access is read-only; KeyRake never validates a found key against a provider and never modifies git history.
 
@@ -83,21 +85,29 @@ keyrake install-hook --uninstall     # removes it (only if installed by KeyRake)
 ## CLI reference
 | Command / flag | Meaning |
 |---|---|
-| `scan [PATH]` | Full git history scan |
+| `scan [PATH]` | Full git history scan (`--include-dangling`, `--no-cache`, `--include-worktree`) |
 | `staged [PATH]` | Staged blobs only (pre-commit mode) |
 | `install-hook [--uninstall] [--force]` | Manage `.git/hooks/pre-commit` |
 | `demo [--report-dir DIR] [--cleanup]` | Seeded demo repo + report bundle |
-| `rules` | List the 15 rules |
-| `--format console\|json\|md\|html\|sarif` | Report format (default `console`) |
+| `verify <FINGERPRINT>` | Check whether a secret fingerprint is still reachable |
+| `purge <FINGERPRINT...>` | Dry-run plan; `--execute` rewrites history with bundle backup + post-verify |
+| `init [PATH]` | Scaffold `.keyrakeignore`, pre-commit hook and GitHub workflow |
+| `explain <RULE_ID>` | Detection logic, safe example and rotation URL |
+| `report <scan.json>` | Re-render a saved JSON scan (`--format csv\|junit\|html\|md\|sarif`) |
+| `comment-pr --scan keyrake.json` | Post/update the KeyRake PR comment (Action) |
+| `completion bash\|zsh\|powershell` | Shell completion script |
+| `rules` / `rules-json` | List the 15 rules (text or JSON) |
+| `--format console\|json\|md\|html\|sarif\|csv\|junit` | Report format (default `console`) |
 | `--out FILE` | Write report to file |
 | `--fail-on critical\|high\|medium\|low\|none` | Risk level that causes exit `1` (default `high`) |
-| `--include-worktree` | Also scan tracked/unignored working-tree files |
 | `--ignore-file FILE` | Allowlist (default `<repo>/.keyrakeignore`) |
 | `--max-blob-mb N` | Skip blobs over N MB (default `2`) |
 | `--summary-md FILE` | Also write a Markdown summary (used by the Action) |
 | `--write-expressions` | Write local `git-filter-repo` replacements (contains raw secrets, auto-gitignored) |
 
-Exit codes: `0` clean · `1` findings at/above `--fail-on` · `2` usage or git error.
+Exit codes: `0` clean · `1` findings at/above `--fail-on` (or `verify` still present) · `2` usage/git error.
+
+Full command walkthrough: [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md).
 
 ### Allowlisting
 `.keyrakeignore` supports `rule:KR-...`, `path:tests/**`, and `sha256:<fingerprint>` entries, plus same-line `# keyrake:ignore` comments in source.
@@ -107,16 +117,20 @@ Exit codes: `0` clean · `1` findings at/above `--fail-on` · `2` usage or git e
 python -m pip install -e .
 python -m unittest discover -s tests -t . -v
 ```
-**35 tests, all offline** — they build throwaway git repos in temp folders so CI never needs network or real secrets:
+**53 tests, all offline** — they build throwaway git repos in temp folders so CI never needs network or real secrets:
 
 | Suite | What it checks | Why it matters |
 |---|---|---|
-| `test_rules`, `test_entropy` | signatures, placeholder suppression, masking, entropy thresholds | False positives make a scanner unusable; masking prevents report leaks |
+| `test_rules`, `test_entropy` | signatures, placeholder/doc-example/inline/allowlist suppression stats, masking, entropy thresholds | False positives make a scanner unusable; masking prevents report leaks |
 | `test_gitindex` | blob dedupe, `--batch` stream parsing, staged/index blobs, refs, pickaxe, shallow/empty repos | A desynced stream would miss every blob |
+| `test_dangling` | secret reset out of a branch is missed normally but found with `--include-dangling` | Reflog/unreachable objects still leak |
 | `test_trail` | 4 seeded findings, introducing commit, branch/tag spread, Critical vs High, risk ordering | Blast radius is the core differentiator |
 | `test_hook` | install/uninstall, staged-only detection, **a real `git commit` blocked by the hook** | Prevention must not be bypassed by historical leaks |
+| `test_cache` | clean-blob cache hits, corrupt/old version ignored, disabled cache | Repeat scans stay fast without caching secrets |
+| `test_verify_purge` | fingerprint verify, purge dry-run, **real `filter-repo` execute with bundle backup + post-verify** | Remediation must actually work and stay reversible |
+| `test_prcomment` | PR Markdown body, marker, no raw secrets, JSON round-trip | The Action comment is public output |
 | `test_remediate` | runbook steps, filter-repo commands, expression file + `.gitignore` | Purge advice must be correct and must not create a new leak |
-| `test_report`, `test_sarif` | JSON/MD/HTML/SARIF structure, **asserting raw secrets never appear in output** | Privacy guarantee enforced by tests |
+| `test_report`, `test_sarif`, `test_extras` | JSON/MD/HTML/SARIF/CSV/JUnit structure, re-render, `init`, `explain`, completions, **raw-secret absence** | Privacy guarantee and CLI contract |
 | `test_cli` | `rules`, `demo`, `demo --report-dir`, clean repo pass, error exit code, `--fail-on` gate | The contract the GitHub Action relies on |
 
 `.github/workflows/ci.yml` runs byte-compilation and all tests on **Ubuntu + Windows × Python 3.11 + 3.13** on every push. `.github/workflows/dogfood.yml` runs the Action on this repo itself (0 findings), and `.github/workflows/release.yml` builds `keyrake.exe` on `v*` tags.

@@ -25,6 +25,14 @@ Open **https://mhdShahin7.github.io/keyrake/** (or local `demo-output/demo-repor
 - Click the **How it works** nav button to show the five-step method, real scan numbers and expandable provenance on the subpage. Show the same nav row on every page (`Static report`, `Scan JSON`, `GitHub repo`, `Release .exe`), then return to Findings.
 - Highlight that no raw secret appears anywhere on the page; `demo-output/demo-report.sarif` is ready for the GitHub Security tab.
 
+## Shot 3b — Verify and purge (optional, 15 s)
+```bash
+keyrake verify <fingerprint-prefix>
+keyrake purge <fingerprint-prefix>            # dry run
+keyrake purge <fingerprint-prefix> --execute  # bundle backup + rewrite + verify
+```
+Show the dry-run plan first; only run `--execute` on the throwaway demo repo.
+
 ## Shot 4 — Prevention (50–65 s)
 In a scratch git repo or the demo repo copy:
 ```bash
