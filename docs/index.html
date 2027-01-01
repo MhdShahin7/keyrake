@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyRake — live sample exposure report</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0b0d0f; --surface:#121619; --line:#272d33; --text:#e6ebef; --muted:#9aa5b0;
+  --crit:#ff6b6b; --high:#e8a33d; --med:#d8c457; --low:#5fb87b; --focus:#7ec8e3;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans)}
+::selection{background:#354b57;color:var(--text)}
+a{color:var(--focus)}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 64px}
+.top{border-bottom:1px solid var(--line);padding:22px 0 18px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:baseline;justify-content:space-between}
+.brand{font:700 22px/1 var(--mono);letter-spacing:.04em}
+.brand span{color:var(--muted);font-weight:400;font-size:13px;margin-left:12px;letter-spacing:0}
+nav{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}
+.notice{margin:24px 0 20px;padding:12px 16px;border:1px solid var(--line);background:var(--surface);font-size:14px;color:var(--muted)}
+.notice b{color:var(--text)}
+.meta{padding:6px 0 18px;border-bottom:1px solid var(--line);font:14px/1.7 var(--mono);color:var(--muted)}
+.meta strong{color:var(--text);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;padding:20px 0 14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+label{font-size:13px;color:var(--muted)}
+select,input[type=search],button{font:16px var(--sans);color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-height:42px}
+select{min-width:150px}
+input[type=search]{min-width:min(320px,100%)}
+button{cursor:pointer}
+button:hover,select:hover,input[type=search]:hover{border-color:#46515c}
+#status{font:13px var(--mono);color:var(--muted);margin:0 0 10px}
+.finding{border-top:1px solid var(--line)}
+.finding[hidden]{display:none}
+.finding:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:16px 0;display:grid;gap:8px 16px;grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr) auto;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary:hover .rule{text-decoration:underline;text-underline-offset:3px}
+.risk{font:700 12px var(--mono);padding:3px 8px;border:1px solid currentColor;border-radius:3px;white-space:nowrap}
+.risk.Critical{color:var(--crit)}.risk.High{color:var(--high)}
+.risk.Medium{color:var(--med)}.risk.Low{color:var(--low)}
+.rule{font:600 15px var(--mono);overflow-wrap:anywhere}
+.rule small{display:block;color:var(--muted);font:400 13px var(--sans);margin-top:2px}
+.where{font:13px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.where b{color:var(--text);font-weight:600}
+.score{font:13px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.body{padding:0 0 22px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);min-width:0}
+.body ol,.body dd{overflow-wrap:anywhere}
+.body h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font:13px/1.5 var(--mono)}
+dt{color:var(--muted)}dd{margin:0;word-break:break-word}
+ol{margin:0;padding-left:22px;font-size:14px}
+ol li{margin-bottom:10px}
+ol li:last-child{margin-bottom:0}
+.how{margin-top:44px;padding-top:22px;border-top:1px solid var(--line)}
+.how h2{font:600 17px var(--sans);margin:0 0 12px}
+.how ol{margin:0;padding-left:22px;color:var(--muted);font-size:14px;max-width:78ch}
+.how ol li{margin-bottom:8px}
+.how code{font:13px var(--mono);color:var(--text)}
+footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font:13px var(--mono);color:var(--muted)}
+.error{padding:16px;border:1px solid var(--crit);color:var(--crit);font:14px var(--mono)}
+@media (max-width:760px){
+  summary{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .score{text-align:left}
+  .body{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">KEYRAKE <span>git history exposure console</span></div>
+    <nav aria-label="Project links">
+      <a href="https://github.com/MhdShahin7/keyrake">Source</a>
+      <a href="sample-report.html">Static report</a>
+      <a href="https://github.com/MhdShahin7/keyrake/releases">Release .exe</a>
+    </nav>
+  </header>
+
+  <div class="notice"><b>Synthetic demo data.</b> Four deliberately fake credentials in a throwaway git repository. No real keys, no network calls, no provider validation.</div>
+
+  <div class="meta" id="meta">Loading scan data…</div>
+
+  <form class="controls" id="controls" aria-label="Filter findings">
+    <div class="field">
+      <label for="risk">Risk level</label>
+      <select id="risk" name="risk">
+        <option value="">All levels</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="q">Search rule, path, provider, fingerprint</label>
+      <input id="q" name="q" type="search" placeholder="e.g. app_config.py" autocomplete="off">
+    </div>
+    <button type="button" id="reset">Clear filters</button>
+  </form>
+
+  <p id="status" role="status"></p>
+  <main id="findings" aria-label="Secret exposure findings"></main>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">How KeyRake traced these</h2>
+    <ol>
+      <li>Walked <code>git rev-list --objects --all</code> and read every unique blob once through <code>git cat-file --batch</code>.</li>
+      <li>Matched 15 provider signatures plus Shannon-entropy screening with placeholder suppression.</li>
+      <li>Ran <code>git log --all -S&lt;secret&gt; -- &lt;path&gt;</code> to find the introducing commit and <code>for-each-ref --contains</code> to map branches and tags.</li>
+      <li>Checked HEAD to separate live secrets (Critical) from secrets only in history (High).</li>
+      <li>Generated a rotate → remove → <code>git filter-repo</code> → verify runbook for each finding; reports contain masked values and SHA-256 fingerprints only.</li>
+    </ol>
+  </section>
+
+  <footer>KeyRake 0.1.0. Python stdlib and git CLI. Local, offline, read-only scanning.</footer>
+</div>
+
+<script>
+(function(){
+  const el = id => document.getElementById(id);
+  const meta = el('meta'), status = el('status'), list = el('findings');
+  const riskSel = el('risk'), query = el('q');
+  let data = null;
+
+  function node(tag, cls, text){
+    const n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function render(){
+    if(!data) return;
+    const r = data.counts || {};
+    meta.textContent = '4 findings (' + (r.Critical||0) + ' critical, ' + (r.High||0) + ' high, '
+      + (r.Medium||0) + ' medium, ' + (r.Low||0) + ' low), ' + data.scanned_blobs
+      + ' unique blobs, ' + data.duration_s + 's, HEAD ' + String(data.head||'').slice(0,12);
+    list.textContent = '';
+    data.findings.forEach(f => {
+      const d = node('details','finding');
+      d.dataset.risk = f.risk;
+      d.dataset.search = [f.rule_id, f.provider, f.path, f.masked, f.fingerprint, f.risk].join(' ').toLowerCase();
+      const s = node('summary');
+      s.appendChild(node('span','risk ' + f.risk, f.risk));
+      const rule = node('span','rule', f.rule_id + ': ' + f.masked);
+      rule.appendChild(node('small','', f.provider + ' (' + f.confidence + ' confidence), ' + f.reason));
+      s.appendChild(rule);
+      const where = node('span','where');
+      where.appendChild(document.createTextNode(''));
+      const b = node('b','', f.path + ':' + f.line);
+      where.appendChild(b);
+      where.appendChild(document.createTextNode('  ' + (f.in_head ? 'IN HEAD' : 'history only')
+        + ', ' + f.commit_count + ' commit(s), ' + f.branches.length + ' branch(es), ' + f.tags.length + ' tag(s)'));
+      s.appendChild(where);
+      s.appendChild(node('span','score', 'score ' + f.score));
+      d.appendChild(s);
+
+      const body = node('div','body');
+      const prov = node('div');
+      prov.appendChild(node('h3','','Provenance'));
+      const dl = node('dl');
+      const pairs = [
+        ['introduced', (f.introduced_commit||'unknown').slice(0,12) + (f.introduced_date ? ' · ' + f.introduced_date.slice(0,10) : '')],
+        ['author', f.introduced_author || '-'],
+        ['branches', f.branches.join(', ') || '-'],
+        ['tags', f.tags.join(', ') || '-'],
+        ['sha256', f.fingerprint],
+      ];
+      pairs.forEach(([k,v]) => { dl.appendChild(node('dt','',k)); dl.appendChild(node('dd','',v)); });
+      if(f.commit_url){
+        dl.appendChild(node('dt','','commit'));
+        const dd = node('dd');
+        const a = node('a','','view on GitHub');
+        a.href = f.commit_url; a.rel = 'noopener noreferrer'; a.target = '_blank';
+        dd.appendChild(a); dl.appendChild(dd);
+      }
+      prov.appendChild(dl);
+      body.appendChild(prov);
+
+      const fix = node('div');
+      fix.appendChild(node('h3','','Remediation runbook'));
+      const ol = node('ol');
+      (f.runbook||[]).forEach(step => ol.appendChild(node('li','',step)));
+      fix.appendChild(ol);
+      body.appendChild(fix);
+      d.appendChild(body);
+      list.appendChild(d);
+    });
+    apply();
+  }
+
+  function apply(pushUrl){
+    const level = riskSel.value, q = query.value.trim().toLowerCase();
+    let shown = 0;
+    Array.from(list.children).forEach(d => {
+      const ok = (!level || d.dataset.risk === level) && (!q || d.dataset.search.includes(q));
+      d.hidden = !ok;
+      if(ok) shown++;
+    });
+    status.textContent = 'Showing ' + shown + ' of ' + data.findings.length + ' findings';
+    const p = new URL(window.location.href);
+    if(level) p.searchParams.set('risk', level); else p.searchParams.delete('risk');
+    if(q) p.searchParams.set('q', q); else p.searchParams.delete('q');
+    if(pushUrl) history.replaceState(null, '', p);
+  }
+
+  function readUrl(){
+    const p = new URL(window.location.href);
+    riskSel.value = p.searchParams.get('risk') || '';
+    query.value = p.searchParams.get('q') || '';
+  }
+
+  el('controls').addEventListener('submit', e => e.preventDefault());
+  riskSel.addEventListener('change', () => apply(true));
+  query.addEventListener('input', () => apply(true));
+  el('reset').addEventListener('click', () => { riskSel.value = ''; query.value = ''; apply(true); });
+  window.addEventListener('popstate', () => { readUrl(); apply(false); });
+
+  fetch('sample-report-data.json')
+    .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(json => { data = json; readUrl(); render(); })
+    .catch(err => { meta.textContent = ''; status.textContent = '';
+      list.appendChild(node('p','error','Could not load sample-report-data.json: ' + err.message)); });
+})();
+</script>
+</body>
+</html>
