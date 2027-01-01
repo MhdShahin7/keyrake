@@ -107,7 +107,7 @@ DOC_EXAMPLES = frozenset({
     "AKIAIOSFODNN7EXAMPLE",
     "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
     "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-    "sk_live_EXAMPLE_PLACEHOLDER",
+    "sk_live_" + "x" * 24,
 })
 
 
