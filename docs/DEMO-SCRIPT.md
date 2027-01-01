@@ -22,6 +22,7 @@ Show commit 1 introduced the config (tagged `v0.1.0`), commit 2 deleted it, and 
 Open **https://mhdShahin7.github.io/keyrake/** (or local `demo-output/demo-report.html`):
 - Click `Critical` (URL becomes `?risk=Critical`), then `All`.
 - Expand the Critical finding: one short line of context and the numbered rotate → remove → `git filter-repo` → verify steps.
+- Click **How KeyRake traced these** to show the five-step method, real scan numbers and expandable provenance on the subpage, then go back.
 - Highlight that no raw secret appears anywhere on the page; `demo-output/demo-report.sarif` is ready for the GitHub Security tab.
 
 ## Shot 4 — Prevention (50–65 s)

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How KeyRake traced these</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0b0f14; --surface:#111820; --line:#26313d; --line2:#384755;
+  --text:#eaf0f6; --muted:#96a6b7; --ring:#7ec8e3; --crit:#ef4444; --high:#f59e0b;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans)}
+::selection{background:#275044;color:var(--text)}
+a{color:var(--ring);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:2px}
+.wrap{max-width:780px;margin:0 auto;padding:44px clamp(18px,4vw,32px) 80px}
+h1{margin:0 0 6px;font:600 26px/1.2 var(--sans)}
+h2{margin:34px 0 12px;font:600 18px/1.3 var(--sans)}
+.intro{margin:0 0 18px;color:var(--muted);font-size:15px}
+.nav{margin:0 0 26px;font-size:14px}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin-bottom:12px}
+code{font:13px var(--mono);color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:1px 5px;overflow-wrap:anywhere}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;font:13px/1.5 var(--mono)}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.finding{border-top:1px solid var(--line)}
+.finding:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 0;font:600 14px var(--mono);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--ring)}
+.body{padding:0 0 16px}
+.finding[open] .body{animation:settle 180ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes settle{from{opacity:.7;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.risk{font:700 11px var(--mono);padding:2px 7px;border:1px solid currentColor;border-radius:3px;margin-right:8px}
+.risk.Critical{color:var(--crit)}.risk.High{color:var(--high)}
+footer{margin-top:38px;padding-top:18px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How KeyRake traced these</h1>
+  <p class="intro">The method behind the four findings in the sample report, with the real scan numbers.</p>
+  <p class="nav"><a href="index.html">Back to findings</a>, <a href="sample-report.html">Static report</a>, <a href="https://github.com/MhdShahin7/keyrake">Source</a></p>
+
+  <h2>Five steps</h2>
+  <ol class="steps">
+    <li>Walk every object reachable from all refs with <code>git rev-list --objects --all</code>, then read every unique blob once through a single <code>git cat-file --batch</code> stream. Unchanged files across many commits are scanned once, by blob SHA.</li>
+    <li>Detect secrets with 15 provider signature rules (GitHub, AWS, Google, Stripe, Slack, OpenAI, npm, PyPI, PEM keys, JWT, database URIs and generic assignments) plus Shannon-entropy screening gated by secret context. Placeholders and documented example keys are suppressed.</li>
+    <li>Find where each secret entered with <code>git log --all -S&lt;secret&gt; -- &lt;path&gt;</code>, then map branches and tags with <code>for-each-ref --contains</code>.</li>
+    <li>Check HEAD to separate live secrets (Critical) from secrets deleted from the current tree but still in history (High), and score the blast radius from severity, confidence, commit count and ref count.</li>
+    <li>Build an ordered runbook per finding: rotate at the provider first, remove from source and <code>.gitignore</code>, purge with <code>git filter-repo</code>, then re-scan. Reports store only masked previews and SHA-256 fingerprints.</li>
+  </ol>
+
+  <h2>This scan</h2>
+  <dl id="meta"></dl>
+
+  <h2>Provenance for each finding</h2>
+  <div id="provenance"></div>
+
+  <footer>Demo data. Four fake credentials in a throwaway repo. No real keys, no network calls, no provider validation.</footer>
+</div>
+<script>
+(function(){
+  const node = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text !== undefined) n.textContent = text;
+    return n;
+  };
+  fetch('sample-report-data.json')
+    .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(data => {
+      const meta = document.getElementById('meta');
+      [['HEAD', String(data.head||'').slice(0,12)],
+       ['unique blobs', String(data.scanned_blobs)],
+       ['objects', String(data.scanned_objects)],
+       ['duration', data.duration_s + 's'],
+       ['tool', 'KeyRake ' + data.tool.version],
+       ['findings', data.findings.length + ' (' + data.counts.Critical + ' critical, ' + data.counts.High + ' high)']]
+        .forEach(([k,v]) => { meta.appendChild(node('dt','',k)); meta.appendChild(node('dd','',v)); });
+
+      const root = document.getElementById('provenance');
+      data.findings.forEach(f => {
+        const d = node('details','finding');
+        const s = node('summary');
+        s.appendChild(node('span','risk ' + f.risk, f.risk));
+        s.appendChild(document.createTextNode(f.provider + ': ' + f.masked + ' (' + f.path + ':' + f.line + ')'));
+        d.appendChild(s);
+        const dl = node('dl','body');
+        [['rule', f.rule_id], ['confidence', f.confidence], ['reason', f.reason],
+         ['introduced', (f.introduced_commit||'unknown').slice(0,12)],
+         ['date', (f.introduced_date||'-').slice(0,10)],
+         ['author', f.introduced_author || '-'],
+         ['branches', f.branches.join(', ') || '-'],
+         ['tags', f.tags.join(', ') || '-'],
+         ['in HEAD', String(f.in_head)],
+         ['commits', String(f.commit_count)],
+         ['sha256', f.fingerprint]].forEach(([k,v]) => {
+           dl.appendChild(node('dt','',k)); dl.appendChild(node('dd','',v));
+         });
+        if(f.commit_url){
+          dl.appendChild(node('dt','','commit'));
+          const dd = node('dd'), a = node('a','','view on GitHub');
+          a.href = f.commit_url; a.rel = 'noopener noreferrer'; a.target = '_blank';
+          dd.appendChild(a); dl.appendChild(dd);
+        }
+        d.appendChild(dl);
+        root.appendChild(d);
+      });
+    })
+    .catch(err => {
+      document.getElementById('meta').textContent = '';
+      document.getElementById('provenance').appendChild(
+        node('p','', 'Could not load sample-report-data.json: ' + err.message));
+    });
+})();
+</script>
+</body>
+</html>
