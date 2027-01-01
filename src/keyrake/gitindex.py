@@ -84,9 +84,36 @@ class GitRepo:
                 paths.append(path)
         return result
 
-    def iter_blobs(self, max_bytes: int = 2 * 1024 * 1024) -> Iterator[tuple[str, list[str], bytes]]:
+    def extra_object_paths(self) -> dict[str, list[str]]:
+        """Objects only reachable through reflogs or unreachable/dangling objects."""
+        lines = self._run("rev-list", "--objects", "--reflog", check=False).splitlines()
+        fsck = self._run("fsck", "--unreachable", "--no-reflogs", check=False)
+        for line in fsck.splitlines():
+            parts = line.split()
+            if len(parts) >= 3 and parts[0] == "unreachable":
+                lines.append(f"{parts[2]} <dangling:{parts[1]}>")
+        result: dict[str, list[str]] = {}
+        for line in lines:
+            if not line.strip():
+                continue
+            parts = line.split(" ", 1)
+            sha = parts[0]
+            path = parts[1] if len(parts) > 1 else ""
+            paths = result.setdefault(sha, [])
+            if path and path not in paths:
+                paths.append(path)
+        return result
+
+    def iter_blobs(self, max_bytes: int = 2 * 1024 * 1024,
+                   include_dangling: bool = False) -> Iterator[tuple[str, list[str], bytes]]:
         """Stream unique blobs once using a single `git cat-file --batch` process."""
         objects = self.object_paths()
+        if include_dangling:
+            for sha, paths in self.extra_object_paths().items():
+                target = objects.setdefault(sha, [])
+                for p in paths:
+                    if p not in target:
+                        target.append(p)
         if not objects:
             return
         proc = subprocess.Popen(

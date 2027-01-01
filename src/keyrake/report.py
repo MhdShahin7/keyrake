@@ -18,6 +18,9 @@ class ScanResult:
     duration_s: float
     findings: list[EnrichedFinding] = field(default_factory=list)
     shallow: bool = False
+    cache_hits: int = 0
+    suppressed: dict[str, int] = field(default_factory=dict)
+    dangling: bool = False
 
     def counts(self) -> dict[str, int]:
         out = {"Critical": 0, "High": 0, "Medium": 0, "Low": 0}
@@ -32,6 +35,9 @@ class ScanResult:
             "repo_root": self.repo_root,
             "head": self.head,
             "shallow": self.shallow,
+            "dangling": self.dangling,
+            "cache_hits": self.cache_hits,
+            "suppressed": dict(self.suppressed),
             "scanned_objects": self.scanned_objects,
             "scanned_blobs": self.scanned_blobs,
             "duration_s": round(self.duration_s, 3),
@@ -42,11 +48,14 @@ class ScanResult:
 
 def _summary_line(result: ScanResult) -> str:
     counts = result.counts()
+    extra = f", {result.cache_hits} cache hits" if result.cache_hits else ""
+    skipped = sum(result.suppressed.values())
+    extra += f", {skipped} skipped placeholders" if skipped else ""
     return (
         f"{len(result.findings)} finding(s): "
         f"{counts['Critical']} critical, {counts['High']} high, "
         f"{counts['Medium']} medium, {counts['Low']} low "
-        f"| {result.scanned_blobs} unique blobs in {result.duration_s:.2f}s"
+        f"| {result.scanned_blobs} unique blobs in {result.duration_s:.2f}s{extra}"
     )
 
 
@@ -153,7 +162,8 @@ HTML_TEMPLATE = """<!doctype html>
 h1{margin:0 0 6px;font:600 24px/1.2 var(--sans)}h2{margin:26px 0 10px;font:600 12px var(--mono);color:var(--mut);letter-spacing:.04em}
 .sub{font:12px/1.6 var(--mono);color:var(--mut);margin-bottom:18px;overflow-wrap:anywhere}
 .pages{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-.pages a{font:14px var(--sans);color:var(--text);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 12px}
+.pages a{display:inline-flex;align-items:center;gap:7px;font:14px var(--sans);color:var(--text);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:7px 12px}
+.pages a svg{width:15px;height:15px;flex:none}
 .pages a:hover{border-color:var(--ring);color:var(--ring)}
 .sub code{font:inherit;color:var(--text)}
 .dist{height:8px;background:var(--surface);border-radius:2px;overflow:hidden;display:flex;margin-bottom:10px}
@@ -258,11 +268,95 @@ def render_html(result: ScanResult, nav_html: str = "") -> str:
     return body_html.replace("__BODY__", body)
 
 
+def render_csv(result: ScanResult) -> str:
+    import csv
+    import io
+    buf = io.StringIO()
+    cols = ["risk", "rule", "provider", "masked", "path", "line", "in_head",
+            "commits", "branches", "tags", "score", "sha256"]
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n")
+    w.writeheader()
+    for item in result.findings:
+        f, t = item.finding, item.trail
+        w.writerow({
+            "risk": t.risk, "rule": f.rule_id, "provider": f.provider,
+            "masked": f.masked, "path": f.path, "line": f.line,
+            "in_head": t.in_head, "commits": len(t.commits),
+            "branches": ", ".join(t.branches), "tags": ", ".join(t.tags),
+            "score": t.score, "sha256": f.fingerprint,
+        })
+    return buf.getvalue().rstrip("\n")
+
+
+def render_junit(result: ScanResult) -> str:
+    n = len(result.findings)
+    out = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        f'<testsuite name="KeyRake" tests="{n}" failures="{n}" '
+        f'time="{result.duration_s:.3f}">',
+    ]
+    for item in result.findings:
+        f, t = item.finding, item.trail
+        msg = html.escape(f"{t.risk}: {f.provider} {f.masked} in {f.path}:{f.line}", quote=True)
+        out.append(
+            f'  <testcase classname="KeyRake.{html.escape(f.rule_id, quote=True)}" '
+            f'name="{html.escape(f.path + ":" + str(f.line), quote=True)}">'
+            f'<failure message="{msg}" type="{html.escape(t.risk, quote=True)}">'
+            f'{html.escape(f.fingerprint)}</failure></testcase>'
+        )
+    out.append("</testsuite>")
+    return "\n".join(out)
+
+
+def from_dict(data: dict) -> ScanResult:
+    """Rebuild a ScanResult from its JSON report (for offline re-rendering)."""
+    from .detect import Finding
+    from .gitindex import CommitInfo
+    from .trail import Trail
+    findings: list[EnrichedFinding] = []
+    for item in data.get("findings", []):
+        f = Finding(
+            rule_id=item["rule_id"], provider=item["provider"],
+            severity=item["severity"], confidence=item["confidence"],
+            path=item["path"], line=item["line"], fingerprint=item["fingerprint"],
+            masked=item["masked"], value="", blob_sha=item.get("blob_sha", ""),
+            rotate_url=item.get("rotate_url", ""), reason=item.get("reason", ""),
+        )
+        intro = None
+        if item.get("introduced_commit"):
+            intro = CommitInfo(
+                sha=item["introduced_commit"], date=item.get("introduced_date", ""),
+                author=item.get("introduced_author", ""),
+                subject=item.get("introduced_subject", ""),
+            )
+        t = Trail(
+            introduced=intro, commits=item.get("commits", []),
+            branches=item.get("branches", []), tags=item.get("tags", []),
+            in_head=bool(item.get("in_head", False)),
+            score=int(item.get("score", 0)), risk=item.get("risk", "Low"),
+            commit_url=item.get("commit_url", ""),
+        )
+        findings.append(EnrichedFinding(finding=f, trail=t))
+    tool = data.get("tool", {})
+    return ScanResult(
+        repo_root=data.get("repo_root", ""), head=data.get("head", ""),
+        scanned_objects=int(data.get("scanned_objects", 0)),
+        scanned_blobs=int(data.get("scanned_blobs", 0)),
+        duration_s=float(data.get("duration_s", 0.0)),
+        findings=findings, shallow=bool(data.get("shallow", False)),
+        cache_hits=int(data.get("cache_hits", 0)),
+        suppressed=data.get("suppressed", {}),
+        dangling=bool(data.get("dangling", False)),
+    )
+
+
 FORMATS = {
     "console": render_console,
     "json": render_json,
     "md": render_markdown,
     "html": render_html,
+    "csv": render_csv,
+    "junit": render_junit,
 }
 
 

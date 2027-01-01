@@ -16,12 +16,20 @@ inputs:
     description: Output path for SARIF 2.1.0
     required: false
     default: keyrake.sarif
+  json-out:
+    description: Output path for the JSON report
+    required: false
+    default: keyrake.json
   summary-out:
     description: Output path for the Markdown job summary
     required: false
     default: keyrake-summary.md
   include-worktree:
     description: Also scan current working-tree files
+    required: false
+    default: 'false'
+  comment-pr:
+    description: Post/update the KeyRake summary as a pull-request comment
     required: false
     default: 'false'
 outputs:
@@ -37,7 +45,7 @@ runs:
     - name: Install KeyRake
       shell: bash
       run: pip install "${{ github.action_path }}"
-    - name: Scan git history
+    - name: Scan git history (SARIF + gate)
       id: scan
       shell: bash
       run: |
@@ -55,3 +63,13 @@ runs:
         fi
         if [ "$STATUS" -ge 2 ]; then exit "$STATUS"; fi
         exit 0
+    - name: Write JSON report
+      if: always()
+      shell: bash
+      run: keyrake scan "${{ inputs.path }}" --format json --out "${{ inputs.json-out }}" --fail-on none
+    - name: Comment on pull request
+      if: inputs.comment-pr == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: keyrake comment-pr --scan "${{ inputs.json-out }}"

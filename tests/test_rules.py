@@ -57,6 +57,13 @@ class RuleTests(unittest.TestCase):
         spec = IgnoreSpec(fingerprints={findings[0].fingerprint})
         self.assertEqual(detect_content(f'TOKEN = "{token}"\n', "cfg.py", spec), [])
 
+    def test_labeled_sha256_fingerprint_not_flagged(self):
+        fp = "a" * 64
+        line = f'<dt>sha256</dt><dd>{fp}</dd>'
+        self.assertEqual(detect_content(line + "\n", "report.html"), [])
+        line2 = f'"fingerprint": "{fp}"'
+        self.assertEqual(detect_content(line2 + "\n", "scan.json"), [])
+
     def test_rule_table_and_mask(self):
         self.assertGreaterEqual(len(RULES), 14)
         self.assertIsNotNone(get_rule("KR-GITHUB-TOKEN"))

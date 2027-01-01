@@ -18,6 +18,20 @@ ENV_REF = re.compile(r"^\$[A-Z_][A-Z0-9_]*$|^[A-Z_][A-Z0-9_]*_[A-Z0-9_]*$")
 
 
 @dataclass
+class SuppressionStats:
+    placeholder: int = 0
+    doc_example: int = 0
+    inline: int = 0
+    ignore_file: int = 0
+
+    def to_dict(self) -> dict[str, int]:
+        return {
+            "placeholder": self.placeholder, "doc_example": self.doc_example,
+            "inline": self.inline, "ignore_file": self.ignore_file,
+        }
+
+
+@dataclass
 class Finding:
     rule_id: str
     provider: str
@@ -110,9 +124,11 @@ def detect_content(
     entropy_base64_threshold: float = entropy.DEFAULT_BASE64_THRESHOLD,
     entropy_hex_threshold: float = entropy.DEFAULT_HEX_THRESHOLD,
     blob_sha: str = "",
+    stats: SuppressionStats | None = None,
 ) -> list[Finding]:
     """Scan one file/blob and return deduplicated, masked findings."""
     ignore = ignore or IgnoreSpec()
+    stats = stats or SuppressionStats()
     if isinstance(content, bytes):
         text = content.decode("utf-8", "replace")
     else:
@@ -122,8 +138,10 @@ def detect_content(
     seen: set[tuple[str, str, int]] = set()
     pattern_values: list[str] = []
 
+    doc_examples_lower = {e.lower() for e in DOC_EXAMPLES}
     for lineno, line in enumerate(text.splitlines(), 1):
         if INLINE_IGNORE.search(line):
+            stats.inline += 1
             continue
         for rule in RULES:
             for match in rule.pattern.finditer(line):
@@ -131,7 +149,13 @@ def detect_content(
                     value = match.group(rule.group)
                 except IndexError:
                     value = match.group()
-                if not value or is_placeholder(value):
+                if not value:
+                    continue
+                if value in DOC_EXAMPLES or value.lower() in doc_examples_lower:
+                    stats.doc_example += 1
+                    continue
+                if is_placeholder(value):
+                    stats.placeholder += 1
                     continue
                 fp = fingerprint(value)
                 finding = Finding(
@@ -150,8 +174,20 @@ def detect_content(
 
         if not entropy.has_context(line):
             continue
+        low_line = line.lower()
         for token in entropy.candidate_tokens(line):
-            if is_placeholder(token) or any(token in v or v in token for v in pattern_values):
+            # A labeled SHA-256 fingerprint/hash is not a credential.
+            if re.fullmatch(r"[0-9a-fA-F]{64}", token) and (
+                "sha256" in low_line or "fingerprint" in low_line
+            ):
+                continue
+            if any(token in v or v in token for v in pattern_values):
+                continue
+            if token in DOC_EXAMPLES or token.lower() in doc_examples_lower:
+                stats.doc_example += 1
+                continue
+            if is_placeholder(token):
+                stats.placeholder += 1
                 continue
             if not entropy.is_high_entropy(token, entropy_base64_threshold, entropy_hex_threshold):
                 continue
@@ -180,4 +216,10 @@ def detect_content(
         prev_rank = (strength.get(prev.severity, 0), 1 if prev.confidence == "high" else 0) if prev else (-1, -1)
         if rank > prev_rank:
             best[key] = finding
-    return [f for f in best.values() if not ignore.matches(f)]
+    kept: list[Finding] = []
+    for f in best.values():
+        if ignore.matches(f):
+            stats.ignore_file += 1
+        else:
+            kept.append(f)
+    return kept
