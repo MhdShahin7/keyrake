@@ -50,7 +50,7 @@ class ReportTests(unittest.TestCase):
         markup = report.render_html(self.result)
         self.assertIn("<!doctype html>", markup)
         self.assertIn("Exposure map", markup)
-        self.assertIn("<details>", markup)
+        self.assertIn('<details class="finding">', markup)
         self.assertIn("git filter-repo", markup)
 
 

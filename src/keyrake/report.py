@@ -130,8 +130,8 @@ def render_markdown(result: ScanResult) -> str:
             "### Remediation",
             "",
         ]
-        for step in runbook(item):
-            lines.append(f"- {step.replace('`', '')}")
+        for num, step in enumerate(runbook(item), 1):
+            lines.append(f"{num}. {step.replace('`', '')}")
         lines.append("")
     return "\n".join(lines)
 
@@ -141,42 +141,51 @@ HTML_TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KeyRake — Secret Exposure Report</title>
+<title>KeyRake: Secret Exposure Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#8b949e;--red:#f85149;--org:#d29922;--yel:#e3b341;--blu:#58a6ff;--grn:#3fb950}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:36px 24px 80px}
-h1{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}h2{font-size:18px;margin:0 0 12px}
-.sub{color:var(--mut);margin-bottom:26px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
-.card b{display:block;font-size:26px;line-height:1.2}.card span{color:var(--mut);font-size:12px}
-.crit b{color:var(--red)}.high b{color:var(--org)}.med b{color:var(--yel)}.low b{color:var(--grn)}
-.notice{background:#3b2214;border:1px solid #9e4c1d;border-radius:8px;padding:12px 16px;margin-bottom:20px}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em;background:#10161e}
-tr:last-child td{border-bottom:0}
-code{background:#21262d;padding:2px 6px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace}
-.risk{font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px;display:inline-block}
-.risk.Critical{background:#4a171b;color:#ff7b72}.risk.High{background:#422a0d;color:#f0b64b}
-.risk.Medium{background:#3b300d;color:#e3b341}.risk.Low{background:#12341f;color:#56d364}
-details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:14px;padding:14px 18px}
-summary{cursor:pointer;font-weight:600}.run{margin:12px 0 0;padding:14px;background:#0a0e13;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;font:12.5px/1.6 ui-monospace,Consolas,monospace;color:#c9d1d9}
-.clean{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:26px;color:var(--grn)}
-footer{color:var(--mut);font-size:12px;margin-top:30px}
+:root{color-scheme: dark;--bg:#0b0f14;--surface:#111820;--line:#26313d;--line2:#384755;--text:#eaf0f6;--mut:#96a6b7;--ring:#7ec8e3;--green:#22c55e;--crit:#ef4444;--high:#f59e0b;--med:#eab308;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);scrollbar-color:#33414f var(--bg)}
+::selection{background:#275044;color:var(--text)}a{color:var(--ring)}:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px clamp(16px,3vw,36px) 72px}
+h1{margin:0 0 6px;font:600 24px/1.2 var(--sans)}h2{margin:26px 0 10px;font:600 12px var(--mono);color:var(--mut);letter-spacing:.04em}
+.sub{font:12px/1.6 var(--mono);color:var(--mut);margin-bottom:18px;overflow-wrap:anywhere}
+.sub code{font:inherit;color:var(--text)}
+.dist{height:8px;background:var(--surface);border-radius:2px;overflow:hidden;display:flex;margin-bottom:10px}
+.dist span{display:block;height:100%}.dist .d-crit{background:var(--crit)}.dist .d-high{background:var(--high)}.dist .d-med{background:var(--med)}.dist .d-low{background:var(--green)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font:12px var(--mono);color:var(--mut);margin-bottom:22px}
+.legend b{color:var(--text)}
+.notice{background:var(--surface);border:1px solid var(--line);border-left:2px solid var(--green);border-radius:4px;padding:11px 14px;margin-bottom:20px;font-size:14px;color:var(--mut)}
+.finding{border-top:1px solid var(--line)}.finding:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:16px 0;display:grid;gap:8px 16px;grid-template-columns:auto minmax(0,1.35fr) minmax(0,1fr) auto;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+.risk{font:700 11px var(--mono);padding:3px 8px;border:1px solid currentColor;border-radius:3px;white-space:nowrap}
+.risk.Critical{color:var(--crit)}.risk.High{color:var(--high)}.risk.Medium{color:var(--med)}.risk.Low{color:var(--green)}
+.ruleid{font:600 14px var(--mono);overflow-wrap:anywhere}.ruleid small{display:block;margin-top:3px;font:400 13px var(--sans);color:var(--mut)}
+.where{font:12px/1.55 var(--mono);color:var(--mut);overflow-wrap:anywhere}.where b{color:var(--text);font-weight:600}
+.where .live{color:var(--crit);font-weight:600}.where .hist{color:var(--high)}
+.score{font:13px var(--mono);color:var(--mut);text-align:right;white-space:nowrap}
+.body{padding:0 0 22px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);min-width:0}
+.finding[open] .body{animation:settle 190ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes settle{from{opacity:.72;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.body h3{margin:0 0 9px;font:600 12px var(--mono);color:var(--mut);letter-spacing:.04em}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font:12px/1.5 var(--mono)}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+ol.runbook{margin:0;padding-left:22px;font-size:14px}ol.runbook li{margin-bottom:10px;overflow-wrap:anywhere}ol.runbook li:last-child{margin-bottom:0}
+.clean{background:var(--surface);border:1px solid var(--line);border-left:2px solid var(--green);border-radius:4px;padding:22px;color:var(--green);font:14px var(--mono)}
+footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--mut)}
+@media (max-width:760px){summary{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.body{grid-template-columns:minmax(0,1fr)}.score{text-align:left}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
 </style>
 </head>
 <body><div class="wrap">
 <h1>KeyRake: Secret Exposure Report</h1>
-<div class="sub">Repository: <code>__REPO__</code> · HEAD <code>__HEAD__</code> · __SUMMARY__</div>
+<div class="sub">Repository: <code>__REPO__</code>, HEAD <code>__HEAD__</code>, __SUMMARY__</div>
 __SHALLOW__
-<div class="cards">
-<div class="card crit"><b>__CRIT__</b><span>Critical</span></div>
-<div class="card high"><b>__HIGH__</b><span>High</span></div>
-<div class="card med"><b>__MED__</b><span>Medium</span></div>
-<div class="card low"><b>__LOW__</b><span>Low</span></div>
-<div class="card"><b>__BLOBS__</b><span>Blobs scanned</span></div>
-</div>
+<div class="dist" aria-hidden="true">__DIST__</div>
+<div class="legend">__LEGEND__</div>
 __BODY__
 <footer>Generated by KeyRake __VERSION__. Secrets are never included in this report.</footer>
 </div></body></html>
@@ -186,62 +195,62 @@ __BODY__
 def render_html(result: ScanResult) -> str:
     counts = result.counts()
     esc = html.escape
-    parts = [HTML_TEMPLATE
-             .replace("__REPO__", esc(result.repo_root))
-             .replace("__HEAD__", esc(result.head[:12] or "(none)"))
-             .replace("__SUMMARY__", esc(f"{result.scanned_objects} objects · {result.duration_s:.2f}s"))
-             .replace("__CRIT__", str(counts["Critical"]))
-             .replace("__HIGH__", str(counts["High"]))
-             .replace("__MED__", str(counts["Medium"]))
-             .replace("__LOW__", str(counts["Low"]))
-             .replace("__BLOBS__", str(result.scanned_blobs))
-             .replace("__VERSION__", esc(__version__))]
+    total = max(1, len(result.findings))
+    dist_parts, legend_parts = [], []
+    for label, cls in (("Critical", "d-crit"), ("High", "d-high"),
+                       ("Medium", "d-med"), ("Low", "d-low")):
+        n = counts.get(label, 0)
+        if n:
+            dist_parts.append(f'<span class="{cls}" style="width:{100 * n / total:.1f}%"></span>')
+        legend_parts.append(f"<span>{label} <b>{n}</b></span>")
+
+    body_html = HTML_TEMPLATE.replace("__REPO__", esc(result.repo_root)) \
+        .replace("__HEAD__", esc(result.head[:12] or "(none)")) \
+        .replace("__SUMMARY__", esc(f"{result.scanned_blobs} unique blobs, {result.duration_s:.2f}s")) \
+        .replace("__DIST__", "".join(dist_parts)) \
+        .replace("__LEGEND__", "".join(legend_parts)) \
+        .replace("__VERSION__", esc(__version__))
+
     shallow = (
         '<div class="notice"><b>Shallow clone detected.</b> '
         'Run <code>git fetch --unshallow</code> to scan the complete history.</div>'
         if result.shallow else ""
     )
-    parts[0] = parts[0].replace("__SHALLOW__", shallow)
+    body_html = body_html.replace("__SHALLOW__", shallow)
 
+    from .remediate import runbook
     if not result.findings:
         body = '<div class="clean">No secrets found. History is clean at the configured thresholds.</div>'
     else:
-        rows = []
-        for item in result.findings:
-            f, t = item.finding, item.trail
-            rows.append(
-                "<tr>"
-                f'<td><span class="risk {esc(t.risk)}">{esc(t.risk)}</span></td>'
-                f'<td><code>{esc(f.rule_id)}</code></td>'
-                f'<td>{esc(f.provider)}</td>'
-                f'<td><code>{esc(f.masked)}</code></td>'
-                f'<td><code>{esc(f.path)}:{f.line}</code></td>'
-                f'<td>{t.in_head}</td>'
-                f'<td>{len(t.commits)}</td>'
-                f'<td>{esc(", ".join(t.branches) or "-")}</td>'
-                f'<td>{esc(", ".join(t.tags) or "-")}</td>'
-                "</tr>"
-            )
-        body = (
-            "<h2>Exposure map</h2><table><thead><tr>"
-            "<th>Risk</th><th>Rule</th><th>Provider</th><th>Masked</th>"
-            "<th>Location</th><th>In HEAD</th><th>Commits</th><th>Branches</th><th>Tags</th>"
-            "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
-        )
-        from .remediate import runbook
+        chunks = ["<h2>Exposure map and runbooks</h2>"]
         for idx, item in enumerate(result.findings, 1):
             f, t = item.finding, item.trail
-            steps = "\n".join(step.replace("`", "") for step in runbook(item))
-            body += (
-                f'<details><summary>#{idx} {esc(t.risk)}: {esc(f.provider)} '
-                f'<code>{esc(f.masked)}</code>, score {t.score}</summary>'
-                f'<p>Introduced in <code>{esc(t.introduced.sha[:12] if t.introduced else "unknown")}</code> '
-                f'({esc(t.introduced.date[:10] if t.introduced else "-")}, '
-                f'{esc(t.introduced.author if t.introduced else "-")}) · '
-                f'SHA-256 <code>{esc(f.fingerprint[:16])}…</code> · {esc(f.reason)}</p>'
-                f'<pre class="run">{esc(steps)}</pre></details>'
+            state = '<span class="live">IN HEAD</span>' if t.in_head else '<span class="hist">history only</span>'
+            steps = "".join(f"<li>{esc(step.replace('`', ''))}</li>" for step in runbook(item))
+            provenance = [
+                ("introduced", (t.introduced.sha[:12] if t.introduced else "unknown")),
+                ("date", (t.introduced.date[:10] if t.introduced else "-")),
+                ("author", (t.introduced.author if t.introduced else "-")),
+                ("branches", ", ".join(t.branches) or "-"),
+                ("tags", ", ".join(t.tags) or "-"),
+                ("sha256", f.fingerprint),
+            ]
+            dl = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in provenance)
+            chunks.append(
+                f'<details class="finding"><summary>'
+                f'<span class="risk {esc(t.risk)}">{esc(t.risk)}</span>'
+                f'<span class="ruleid">{esc(f.rule_id)}: <code>{esc(f.masked)}</code>'
+                f'<small>{esc(f.provider)} ({esc(f.confidence)} confidence), {esc(f.reason)}</small></span>'
+                f'<span class="where"><b>{esc(f.path)}:{f.line}</b> {state}, '
+                f'{len(t.commits)} commit(s), {len(t.branches)} branch(es), {len(t.tags)} tag(s)</span>'
+                f'<span class="score">score {t.score}</span>'
+                f'</summary><div class="body">'
+                f'<div><h3>Provenance</h3><dl>{dl}</dl></div>'
+                f'<div><h3>Remediation runbook</h3><ol class="runbook">{steps}</ol></div>'
+                f'</div></details>'
             )
-    return parts[0].replace("__BODY__", body)
+        body = "".join(chunks)
+    return body_html.replace("__BODY__", body)
 
 
 FORMATS = {

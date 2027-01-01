@@ -10,19 +10,19 @@ def runbook(finding: EnrichedFinding) -> list[str]:
     t = finding.trail
     location = f"{f.path}:{f.line}"
     steps = [
-        f"1. ROTATE FIRST: revoke `{f.masked}` at the provider"
+        f"ROTATE FIRST: revoke `{f.masked}` at the provider"
         + (f" ({f.rotate_url})" if f.rotate_url else "")
         + ". Deleting a commit does not invalidate an exposed credential.",
-        f"2. Remove the value from `{location}` and load it from an environment variable; "
+        f"Remove the value from `{location}` and load it from an environment variable; "
         "add `.env` to `.gitignore` if it is not already ignored.",
     ]
     if t.in_head:
-        steps.append("3. The secret is STILL in HEAD. Fix the current file before rewriting history.")
+        steps.append("The secret is STILL in HEAD. Fix the current file before rewriting history.")
     else:
-        steps.append("3. The secret is no longer in HEAD, but remains reachable in git history.")
+        steps.append("The secret is no longer in HEAD, but remains reachable in git history.")
 
     purge = (
-        "4. Purge history: `pip install git-filter-repo` then "
+        "Purge history: `pip install git-filter-repo` then "
         f"`git filter-repo --invert-paths --path {f.path}` "
         "(use `--replace-text .keyrake/expressions.txt` instead if the file must be kept)"
     )
@@ -30,16 +30,16 @@ def runbook(finding: EnrichedFinding) -> list[str]:
     if t.branches or t.tags:
         spread = ", ".join(t.branches + t.tags)
         steps.append(
-            f"5. Reachable from {spread}; force-push all branches/tags and tell collaborators "
+            f"Reachable from {spread}; force-push all branches/tags and tell collaborators "
             "to re-clone. Forks and GitHub cached commits may still hold the object."
         )
     else:
         steps.append(
-            "5. Force-push rewritten refs and tell collaborators to re-clone; "
+            "Force-push rewritten refs and tell collaborators to re-clone; "
             "forks and cached commits may still hold the object."
         )
     steps.append(
-        "6. If the repository was public, treat the secret as compromised regardless of purge; "
+        "If the repository was public, treat the secret as compromised regardless of purge; "
         "check the provider's audit log and re-run `keyrake scan .` to verify."
     )
     return steps
