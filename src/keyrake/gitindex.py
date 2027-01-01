@@ -59,7 +59,8 @@ class GitRepo:
         return proc.stdout
 
     def head(self) -> str:
-        return self._run("rev-parse", "HEAD").strip()
+        """Return HEAD SHA, or '' for a freshly initialized repo with no commits."""
+        return self._run("rev-parse", "--verify", "HEAD", check=False).strip()
 
     def is_shallow(self) -> bool:
         return self._run("rev-parse", "--is-shallow-repository").strip() == "true"
@@ -116,6 +117,8 @@ class GitRepo:
             proc.wait()
 
     def head_content(self, path: str) -> bytes | None:
+        if not self.head():
+            return None
         return self._run_bytes("cat-file", "blob", f"HEAD:{path}")
 
     def worktree_files(self) -> list[str]:

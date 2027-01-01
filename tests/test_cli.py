@@ -28,6 +28,21 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(data["findings"]), 3)
         os.remove(out_path)
 
+    def test_demo_report_bundle(self):
+        out_dir = tempfile.mkdtemp(prefix="keyrake-bundle-")
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = cli.main(["demo", "--cleanup", "--report-dir", out_dir,
+                                 "--format", "json", "--out", os.path.join(out_dir, "chosen.json")])
+            self.assertEqual(code, 1)
+            for name in ("demo-console.txt", "demo-report.json", "demo-report.md",
+                         "demo-report.html", "demo-report.sarif", "DEMO-REPO.txt", "chosen.json"):
+                self.assertTrue(os.path.isfile(os.path.join(out_dir, name)), name)
+            with open(os.path.join(out_dir, "demo-report.sarif"), encoding="utf-8") as fh:
+                self.assertEqual(json.load(fh)["version"], "2.1.0")
+        finally:
+            shutil.rmtree(out_dir, ignore_errors=True)
+
     def test_clean_repo_passes(self):
         root = helpers.make_repo()
         try:

@@ -58,3 +58,37 @@ def build_demo_repo(base_dir: str | None = None) -> str:
 
 def cleanup_repo(root: str) -> None:
     shutil.rmtree(root, ignore_errors=True)
+
+
+def write_report_bundle(result, out_dir: str, repo_root: str) -> dict[str, str]:
+    """Write every report format for the seeded demo into one folder."""
+    import json as _json
+    from . import report
+    from .sarif import render_sarif
+
+    os.makedirs(out_dir, exist_ok=True)
+    paths: dict[str, str] = {}
+    for filename, fmt in (
+        ("demo-console.txt", "console"),
+        ("demo-report.json", "json"),
+        ("demo-report.md", "md"),
+        ("demo-report.html", "html"),
+    ):
+        target = os.path.join(out_dir, filename)
+        report.write_report(result, fmt, target, no_color=True)
+        paths[filename] = target
+
+    sarif_path = os.path.join(out_dir, "demo-report.sarif")
+    with open(sarif_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(_json.dumps(render_sarif(result), indent=2, ensure_ascii=False) + "\n")
+    paths["demo-report.sarif"] = sarif_path
+
+    with open(os.path.join(out_dir, "DEMO-REPO.txt"), "w", encoding="utf-8") as fh:
+        fh.write(
+            "Seeded demo repository (contains deliberately fake historical secrets):\n"
+            + repo_root + "\n\n"
+            "Inspect history with:\n"
+            "  git -C \"" + repo_root + "\" log --all --oneline --decorate\n"
+        )
+    return paths
+

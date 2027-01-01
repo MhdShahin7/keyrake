@@ -44,6 +44,23 @@ class GitIndexTests(unittest.TestCase):
         self.assertIn("README.md", files)
         self.assertIn("config.py", files)
 
+    def test_empty_repo_with_untracked_secret(self):
+        from keyrake import scanner
+        root = helpers.make_repo()
+        try:
+            helpers.write(root, "untracked.env",
+                          'API_KEY = "ghp_' + "A" * 32 + '9X2F"\n')
+            clean, _ = scanner.scan(root, scanner.ScanOptions(fail_on="high"))
+            self.assertEqual(clean.findings, [])
+            self.assertEqual(clean.head, "")
+            res, fail = scanner.scan(
+                root, scanner.ScanOptions(fail_on="high", include_worktree=True)
+            )
+            self.assertEqual(len(res.findings), 1)
+            self.assertTrue(fail)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_missing_repo(self):
         empty = os.path.join(os.environ.get("TEMP", "/tmp"), "keyrake-not-a-repo-test")
         shutil.rmtree(empty, ignore_errors=True)

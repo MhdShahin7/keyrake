@@ -36,6 +36,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--out", default=None)
     p_demo.add_argument("--fail-on", choices=["critical", "high", "medium", "low", "none"], default="high")
     p_demo.add_argument("--cleanup", action="store_true", help="delete the temp demo repo after scanning")
+    p_demo.add_argument("--report-dir", default=None,
+                        help="write console/json/md/html/sarif demo reports + DEMO-REPO.txt into this folder")
 
     sub.add_parser("rules", help="list detection rules")
     return parser
@@ -62,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
                 entropy_hex_threshold=scanner.entropy.DEFAULT_HEX_THRESHOLD,
             )
             print(f"Demo repo: {demo_root}")
+            print(f"Inspect:   git -C \"{demo_root}\" log --all --oneline --decorate")
         else:
             path = args.path
             opts = scanner.ScanOptions(
@@ -75,6 +78,11 @@ def main(argv: list[str] | None = None) -> int:
             )
 
         result, should_fail = scanner.scan(path, opts)
+        if args.command == "demo" and args.report_dir:
+            written = demo.write_report_bundle(result, args.report_dir, demo_root)
+            print("Demo report bundle:")
+            for filename, target in written.items():
+                print(f"  {filename:20s} {target}")
         if args.format == "sarif":
             import json as _json
             from .sarif import render_sarif
