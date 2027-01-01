@@ -26,13 +26,16 @@ The main logic has no HTTP or UI imports. Five stages plus prevention:
 ## Live demo screenshots
 
 ![KeyRake live exposure console](docs/screenshots/pages-demo-1280.png)
-*Interactive sample report: 1 Critical (still in HEAD) + 3 High (history only), filterable by risk and searchable, with per-finding provenance and runbook.*
+*Interactive console: sticky severity rail, real proportional distribution bar, segmented risk filters with counts, keyboard-driven search (`/` then `Esc`), and shareable filter URLs.*
+
+![Expanded finding with provenance and runbook](docs/screenshots/pages-demo-open.png)
+*Exclusive accordion: provenance, blast-radius track and numbered rotate → remove → `git filter-repo` → verify runbook.*
 
 ![KeyRake on a phone](docs/screenshots/pages-demo-375.png)
-*Same report at 375px: stacked findings, no horizontal scroll, native disclosure and shareable filter URLs.*
+*Same console at 375px: wrapped filter chips, stacked findings, no horizontal scroll.*
 
 ![Static HTML report](docs/screenshots/report.png)
-*Generated `docs/sample-report.html` with summary cards, exposure map and remediation runbook.*
+*Generated `docs/sample-report.html` uses the same OLED-dark token system, distribution bar and disclosure rows.*
 
 ## Tech stack
 Python 3.10+ standard library only (`argparse`, `dataclasses`, `hashlib`, `json`, `re`, `subprocess`, `unittest`, `html`). Git CLI for object access. `setuptools` packaging, PyInstaller Windows executable, GitHub Actions for CI/Action/Pages, and a dependency-free HTML+JS client for the live demo.
