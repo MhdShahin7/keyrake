@@ -25,14 +25,14 @@ The main logic has no HTTP or UI imports. Five stages plus prevention:
 
 ## Live demo screenshots
 
-![KeyRake live exposure console](docs/screenshots/pages-demo-1280.png)
-*Interactive console: sticky severity rail, real proportional distribution bar, segmented risk filters with counts, keyboard-driven search (`/` then `Esc`), and shareable filter URLs.*
+![KeyRake live sample report](docs/screenshots/pages-demo-1280.png)
+*One plain list of four findings: provider, masked value, location, whether it is still live, and where it came from.*
 
-![Expanded finding with provenance and runbook](docs/screenshots/pages-demo-open.png)
-*Exclusive accordion: provenance, blast-radius track and numbered rotate → remove → `git filter-repo` → verify runbook.*
+![Expanded finding with its fix](docs/screenshots/pages-demo-open.png)
+*Click a finding to see only the numbered rotate → remove → `git filter-repo` → verify steps.*
 
 ![KeyRake on a phone](docs/screenshots/pages-demo-375.png)
-*Same console at 375px: wrapped filter chips, stacked findings, no horizontal scroll.*
+*Same page at 375px: three simple filter buttons, no horizontal scroll.*
 
 ![Static HTML report](docs/screenshots/report.png)
 *Generated `docs/sample-report.html` uses the same OLED-dark token system, distribution bar and disclosure rows.*

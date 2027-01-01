@@ -20,9 +20,9 @@ Show commit 1 introduced the config (tagged `v0.1.0`), commit 2 deleted it, and 
 
 ## Shot 3 — Clickable demo + runbook (30–50 s)
 Open **https://mhdShahin7.github.io/keyrake/** (or local `demo-output/demo-report.html`):
-- Filter to `Critical` and show the URL changing to `?risk=Critical`, then Clear filters.
-- Expand the Critical finding: provenance, in-HEAD status, SHA-256 fingerprint, ordered rotate → remove → `git filter-repo` → verify runbook.
-- Highlight that no raw secret appears anywhere in the report; `demo-output/demo-report.sarif` is ready for the GitHub Security tab.
+- Click `Critical` (URL becomes `?risk=Critical`), then `All`.
+- Expand the Critical finding: one short line of context and the numbered rotate → remove → `git filter-repo` → verify steps.
+- Highlight that no raw secret appears anywhere on the page; `demo-output/demo-report.sarif` is ready for the GitHub Security tab.
 
 ## Shot 4 — Prevention (50–65 s)
 In a scratch git repo or the demo repo copy:
