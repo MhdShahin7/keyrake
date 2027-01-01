@@ -59,7 +59,7 @@ class GitIndexTests(unittest.TestCase):
             self.assertEqual(len(res.findings), 1)
             self.assertTrue(fail)
         finally:
-            shutil.rmtree(root, ignore_errors=True)
+            helpers.remove_tree(root)
 
     def test_missing_repo(self):
         empty = os.path.join(os.environ.get("TEMP", "/tmp"), "keyrake-not-a-repo-test")

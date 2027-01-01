@@ -56,8 +56,18 @@ def build_demo_repo(base_dir: str | None = None) -> str:
     return root
 
 
+def _clear_readonly(func, path, exc_info) -> None:
+    """Windows git object files are read-only; clear the flag before retrying."""
+    import stat
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
 def cleanup_repo(root: str) -> None:
-    shutil.rmtree(root, ignore_errors=True)
+    try:
+        shutil.rmtree(root, onerror=_clear_readonly)
+    except FileNotFoundError:
+        pass
 
 
 def write_report_bundle(result, out_dir: str, repo_root: str) -> dict[str, str]:

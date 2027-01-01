@@ -52,7 +52,7 @@ class CliTests(unittest.TestCase):
                 code = cli.main(["scan", root, "--fail-on", "critical"])
             self.assertEqual(code, 0)
         finally:
-            shutil.rmtree(root, ignore_errors=True)
+            helpers.remove_tree(root)
 
     def test_non_git_path_errors(self):
         empty = tempfile.mkdtemp(prefix="keyrake-nonrepo-")

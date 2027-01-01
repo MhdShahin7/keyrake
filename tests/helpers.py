@@ -1,8 +1,21 @@
 """Shared helpers for building throwaway git repositories in tests."""
 
 import os
+import shutil
+import stat
 import subprocess
 import tempfile
+
+
+def remove_tree(path: str) -> None:
+    """Delete a temp git repo, clearing Windows read-only object files."""
+    def _onerror(func, p, _exc):
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+    try:
+        shutil.rmtree(path, onerror=_onerror)
+    except FileNotFoundError:
+        pass
 
 
 def git(root: str, *args: str) -> None:
