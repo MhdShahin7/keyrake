@@ -42,7 +42,12 @@ def build_demo_repo(base_dir: str | None = None) -> str:
 
     # Deleting the file in a later commit does NOT remove the blobs from history.
     _git(root, "rm", "-q", "app_config.py")
-    _write(root, "config.py", 'import os\nGITHUB_TOKEN = os.environ["GITHUB_TOKEN"]\n')
+    google_key = "AIza" + "D" * 35
+    _write(root, "config.py", (
+        'import os\n'
+        f'GOOGLE_API_KEY = "{google_key}"\n'
+        'GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]\n'
+    ))
     _git(root, "add", ".")
     _git(root, "commit", "-q", "-m", "remove hardcoded secrets from current tree")
 

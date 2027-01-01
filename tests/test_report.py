@@ -14,6 +14,7 @@ class ReportTests(unittest.TestCase):
             "ghp_" + "A" * 32 + "9X2F",
             "AKIA" + "B" * 16,
             "sk_live_" + "C" * 24,
+            "AIza" + "D" * 35,
         ]
 
     def tearDown(self):
@@ -36,7 +37,7 @@ class ReportTests(unittest.TestCase):
     def test_json_schema(self):
         data = json.loads(report.render_json(self.result))
         self.assertEqual(data["schema"], "keyrake.scan/1")
-        self.assertEqual(len(data["findings"]), 3)
+        self.assertEqual(len(data["findings"]), 4)
         for f in data["findings"]:
             self.assertEqual(set(f) & {"value"}, set())
             self.assertIn("fingerprint", f)

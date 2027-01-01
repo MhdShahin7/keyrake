@@ -20,8 +20,8 @@ class SarifTests(unittest.TestCase):
         self.assertEqual(doc["version"], "2.1.0")
         run = doc["runs"][0]
         self.assertEqual(run["tool"]["driver"]["name"], "KeyRake")
-        self.assertEqual(len(run["results"]), 3)
-        self.assertEqual(len(run["tool"]["driver"]["rules"]), 3)
+        self.assertEqual(len(run["results"]), 4)
+        self.assertEqual(len(run["tool"]["driver"]["rules"]), 4)
         for res in run["results"]:
             self.assertIn(res["level"], {"error", "warning", "note"})
             self.assertGreaterEqual(res["locations"][0]["physicalLocation"]["region"]["startLine"], 1)
@@ -29,7 +29,8 @@ class SarifTests(unittest.TestCase):
 
     def test_no_raw_secret_in_sarif(self):
         text = json.dumps(render_sarif(self.result))
-        for secret in ("ghp_" + "A" * 32 + "9X2F", "AKIA" + "B" * 16, "sk_live_" + "C" * 24):
+        for secret in ("ghp_" + "A" * 32 + "9X2F", "AKIA" + "B" * 16,
+                       "sk_live_" + "C" * 24, "AIza" + "D" * 35):
             self.assertNotIn(secret, text)
 
 

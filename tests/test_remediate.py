@@ -21,7 +21,7 @@ class RemediationTests(unittest.TestCase):
         steps = remediate.runbook(item)
         self.assertGreaterEqual(len(steps), 6)
         self.assertIn("ROTATE FIRST", steps[0])
-        self.assertIn("git filter-repo", steps[3])
+        self.assertIn("git filter-repo", "\n".join(steps))
         self.assertIn(item.finding.path, "\n".join(steps))
 
     def test_write_expressions_autogitignores(self):

@@ -17,7 +17,7 @@ def runbook(finding: EnrichedFinding) -> list[str]:
         "add `.env` to `.gitignore` if it is not already ignored.",
     ]
     if t.in_head:
-        steps.append("3. The secret is STILL in HEAD — fix the current file before rewriting history.")
+        steps.append("3. The secret is STILL in HEAD. Fix the current file before rewriting history.")
     else:
         steps.append("3. The secret is no longer in HEAD, but remains reachable in git history.")
 

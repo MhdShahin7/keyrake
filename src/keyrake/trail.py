@@ -43,6 +43,7 @@ class EnrichedFinding:
     trail: Trail
 
     def to_dict(self) -> dict:
+        from .remediate import runbook
         f = self.finding
         return {
             "rule_id": f.rule_id,
@@ -56,6 +57,7 @@ class EnrichedFinding:
             "blob_sha": f.blob_sha,
             "rotate_url": f.rotate_url,
             "reason": f.reason,
+            "runbook": runbook(self),
             **self.trail.to_dict(),
         }
 

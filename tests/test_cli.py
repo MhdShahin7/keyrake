@@ -25,7 +25,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 1)  # demo has High+ findings
         with open(out_path, encoding="utf-8") as fh:
             data = json.load(fh)
-        self.assertEqual(len(data["findings"]), 3)
+        self.assertEqual(len(data["findings"]), 4)
         os.remove(out_path)
 
     def test_demo_report_bundle(self):
