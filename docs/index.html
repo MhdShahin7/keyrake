@@ -6,11 +6,11 @@
 <title>KeyRake — sample exposure report</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <style>
 :root{
   color-scheme: dark;
-  --bg:#0b0f14; --surface:#111820; --line:#26313d; --line2:#384755;
+  --bg:#0b0f14; --surface:#111820; --surface2:#16202a; --line:#26313d; --line2:#384755;
   --text:#eaf0f6; --muted:#96a6b7; --ring:#7ec8e3;
   --crit:#ef4444; --high:#f59e0b;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
@@ -21,34 +21,43 @@ html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans)}
 ::selection{background:#275044;color:var(--text)}
 a{color:var(--ring);text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:2px}
-.wrap{max-width:780px;margin:0 auto;padding:44px clamp(18px,4vw,32px) 80px}
-h1{margin:0 0 6px;font:600 26px/1.2 var(--sans)}
-.intro{margin:0 0 18px;color:var(--muted);font-size:15px}
-.pages{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-.pages a{font:14px var(--sans);color:var(--text);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 12px;transition:border-color 150ms ease,color 150ms ease}
-.pages a:hover{border-color:var(--ring);color:var(--ring)}
-.note{margin:0 0 28px;padding:10px 14px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--muted);font-size:14px}
+:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:3px}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(11,15,20,.94);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:860px;margin:0 auto;padding:11px clamp(16px,4vw,28px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:9px;font:700 17px/1 var(--mono);letter-spacing:.03em;color:var(--text);text-decoration:none}
+.brand svg{width:19px;height:19px;color:var(--ring)}
+.navlinks{display:flex;flex-wrap:wrap;gap:7px}
+.navlink{display:inline-flex;align-items:center;gap:7px;font:500 13px var(--sans);color:var(--muted);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:6px 11px;transition:border-color 150ms ease,color 150ms ease,background-color 150ms ease}
+.navlink svg{width:15px;height:15px;flex:none}
+.navlink:hover{color:var(--text);border-color:var(--line2);background:var(--surface2)}
+.navlink[aria-current=page]{color:var(--ring);border-color:var(--ring);background:#10202a}
+.wrap{max-width:820px;margin:0 auto;padding:34px clamp(18px,4vw,32px) 80px}
+h1{margin:0 0 6px;font:600 27px/1.2 var(--sans)}
+.intro{margin:0 0 20px;color:var(--muted);font-size:15px}
+.note{margin:0 0 26px;padding:11px 15px;border:1px solid var(--line);border-left:2px solid var(--ring);border-radius:4px;background:var(--surface);color:var(--muted);font-size:14px}
 .note b{color:var(--text);font-weight:600}
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-button{font:14px var(--sans);color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 13px;min-height:38px;cursor:pointer;transition:border-color 150ms ease,background-color 150ms ease}
-button:hover{border-color:var(--line2)}
-button[aria-pressed=true]{border-color:var(--ring);background:#13212a}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:14px var(--sans);color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:7px 14px;min-height:38px;cursor:pointer;transition:border-color 150ms ease,background-color 150ms ease}
+button:hover{border-color:var(--line2);background:var(--surface2)}
+button[aria-pressed=true]{border-color:var(--ring);color:var(--ring);background:#10202a}
 button .cnt{font:12px var(--mono);color:var(--muted);margin-left:6px}
 button[aria-pressed=true] .cnt{color:var(--ring)}
-.status{margin:0 0 8px;font:12px var(--mono);color:var(--muted)}
+.status{margin:0 0 6px;font:12px var(--mono);color:var(--muted)}
 .finding{border-top:1px solid var(--line)}
 .finding:last-of-type{border-bottom:1px solid var(--line)}
 .finding[hidden]{display:none}
-summary{list-style:none;cursor:pointer;padding:18px 0;display:flex;flex-direction:column;gap:6px}
+summary{list-style:none;cursor:pointer;padding:18px 34px 18px 0;position:relative;display:flex;flex-direction:column;gap:7px}
 summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:17px;font:500 20px/1 var(--mono);color:var(--muted)}
+details[open] summary::after{content:"−"}
+summary:hover .title{color:var(--ring)}
 .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
 .risk{font:700 11px var(--mono);padding:2px 7px;border:1px solid currentColor;border-radius:3px}
 .risk.Critical{color:var(--crit)}.risk.High{color:var(--high)}
-.title{font:600 15px var(--mono);overflow-wrap:anywhere}
+.title{font:600 15px var(--mono);overflow-wrap:anywhere;transition:color 150ms ease}
 .detail{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .detail b{color:var(--text);font-weight:500;font-family:var(--mono);font-size:13px}
-.body{padding:0 0 22px;color:var(--muted);font-size:14px}
+.body{padding:0 34px 22px 0;color:var(--muted);font-size:14px}
 .finding[open] .body{animation:settle 180ms cubic-bezier(.2,.8,.2,1) both}
 @keyframes settle{from{opacity:.7;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .body p{margin:0 0 14px;font:12px var(--mono)}
@@ -56,24 +65,34 @@ summary::-webkit-details-marker{display:none}
 ol{margin:0;padding-left:22px}
 ol li{margin-bottom:9px;overflow-wrap:anywhere}
 ol li:last-child{margin-bottom:0}
-.empty{padding:24px;border:1px dashed var(--line2);border-radius:4px;background:var(--surface);color:var(--muted)}
+.empty{padding:24px;border:1px dashed var(--line2);border-radius:5px;background:var(--surface);color:var(--muted)}
 .empty button{margin-top:12px}
-footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
-footer a{color:var(--ring)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
+@media (max-width:640px){.topbar-in{justify-content:center}.navlinks{justify-content:center}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="KeyRake home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l10-10M17 6l3 3M14 9l2 2"/></svg>
+      KEYRAKE
+    </a>
+    <nav class="navlinks" aria-label="Pages">
+      <a class="navlink" href="index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2"/><circle cx="3.5" cy="12" r="1.2"/><circle cx="3.5" cy="18" r="1.2"/></svg>Findings</a>
+      <a class="navlink" href="how-it-works.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>How it works</a>
+      <a class="navlink" href="sample-report.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Static report</a>
+      <a class="navlink" href="sample-report-data.json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3c-2 0-3 1-3 3v3c0 1.5-1 2-2 2 1 0 2 .5 2 2v3c0 2 1 3 3 3M16 3c2 0 3 1 3 3v3c0 1.5 1 2 2 2-1 0-2 .5-2 2v3c0 2-1 3-3 3"/></svg>Scan JSON</a>
+      <a class="navlink" href="https://github.com/MhdShahin7/keyrake"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
+      <a class="navlink" href="https://github.com/MhdShahin7/keyrake/releases/tag/v0.1.0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Release</a>
+    </nav>
+  </div>
+</header>
+
 <div class="wrap">
   <h1>Secrets found in git history</h1>
   <p class="intro">Four exposed credentials, where each one came from, and how to fix it.</p>
-  <nav class="pages" aria-label="Pages">
-    <a href="how-it-works.html">How it works</a>
-    <a href="sample-report.html">Static report</a>
-    <a href="sample-report-data.json">Scan JSON</a>
-    <a href="https://github.com/MhdShahin7/keyrake">GitHub repo</a>
-    <a href="https://github.com/MhdShahin7/keyrake/releases/tag/v0.1.0">Release .exe</a>
-  </nav>
   <p class="note"><b>Demo data.</b> Four fake credentials in a throwaway repo. No real keys.</p>
 
   <div class="controls" id="controls" role="group" aria-label="Filter by risk"></div>
@@ -88,60 +107,41 @@ footer a{color:var(--ring)}
   const findingsEl = el('findings'), statusEl = el('status'), controls = el('controls');
   const LEVELS = ['', 'Critical', 'High'];
   let data = null, risk = '';
+  const node = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = text; return n; };
 
-  function node(tag, cls, text){
-    const n = document.createElement(tag);
-    if(cls) n.className = cls;
-    if(text !== undefined) n.textContent = text;
-    return n;
-  }
-
-  function setRisk(level, push){
-    risk = LEVELS.includes(level) ? level : '';
-    Array.from(controls.children).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === risk)));
-    apply(push);
-  }
+  function setRisk(level, push){ risk = LEVELS.includes(level) ? level : '';
+    Array.from(controls.children).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === risk))); apply(push); }
 
   function render(){
     const c = data.counts || {};
     LEVELS.forEach(level => {
       const n = level ? (c[level]||0) : data.findings.length;
-      const b = node('button'); b.type = 'button'; b.dataset.level = level;
+      const b = node('button'); b.type='button'; b.dataset.level=level;
       b.setAttribute('aria-pressed', String(level === risk));
       b.appendChild(document.createTextNode(level || 'All'));
       b.appendChild(node('span','cnt',String(n)));
       b.addEventListener('click', () => setRisk(level, true));
       controls.appendChild(b);
     });
-
     data.findings.forEach(f => {
-      const d = node('details','finding');
-      d.dataset.risk = f.risk;
-      d.addEventListener('toggle', () => {
-        if(d.open) Array.from(findingsEl.querySelectorAll('.finding')).forEach(o => { if(o !== d) o.open = false; });
-      });
+      const d = node('details','finding'); d.dataset.risk = f.risk;
+      d.addEventListener('toggle', () => { if(d.open) Array.from(findingsEl.querySelectorAll('.finding')).forEach(o => { if(o!==d) o.open=false; }); });
       const s = node('summary');
       const top = node('div','top');
-      top.appendChild(node('span','risk ' + f.risk, f.risk));
+      top.appendChild(node('span','risk '+f.risk, f.risk));
       top.appendChild(node('span','title', f.provider + ': ' + f.masked));
       s.appendChild(top);
       const where = node('div','detail');
       where.appendChild(node('b','', f.path + ':' + f.line));
-      where.appendChild(document.createTextNode(
-        (f.in_head ? ' · still in HEAD' : ' · deleted from HEAD, still in history')
-        + ' · introduced in ' + (f.introduced_commit||'unknown').slice(0,8)
-        + ', reachable from ' + (f.branches.length + f.tags.length) + ' ref(s)'
-      ));
+      where.appendChild(document.createTextNode((f.in_head ? ' · still in HEAD' : ' · deleted from HEAD, still in history')
+        + ' · introduced in ' + (f.introduced_commit||'unknown').slice(0,8) + ', reachable from ' + (f.branches.length + f.tags.length) + ' ref(s)'));
       s.appendChild(where);
       d.appendChild(s);
-
       const body = node('div','body');
       body.appendChild(node('p','', 'Rule ' + f.rule_id + '. SHA-256 ' + f.fingerprint.slice(0,16) + '…'));
       body.appendChild(node('h2','','What to do'));
-      const ol = node('ol');
-      (f.runbook||[]).forEach(step => ol.appendChild(node('li','',step)));
-      body.appendChild(ol);
-      d.appendChild(body);
+      const ol = node('ol'); (f.runbook||[]).forEach(step => ol.appendChild(node('li','',step)));
+      body.appendChild(ol); d.appendChild(body);
       findingsEl.appendChild(d);
     });
     apply(false);
@@ -152,35 +152,25 @@ footer a{color:var(--ring)}
     const existing = el('empty'); if(existing) existing.remove();
     let shown = 0;
     Array.from(findingsEl.querySelectorAll('.finding')).forEach(d => {
-      const ok = !risk || d.dataset.risk === risk;
-      d.hidden = !ok;
-      if(ok) shown++;
+      const ok = !risk || d.dataset.risk === risk; d.hidden = !ok; if(ok) shown++;
     });
     statusEl.textContent = shown + ' of ' + data.findings.length + ' findings';
     const p = new URL(window.location.href);
     if(risk) p.searchParams.set('risk', risk); else p.searchParams.delete('risk');
-    if(push) history.replaceState(null, '', p);
+    if(push) history.replaceState(null,'',p);
     if(shown === 0){
-      const e = node('div','empty'); e.id = 'empty';
+      const e = node('div','empty'); e.id='empty';
       e.appendChild(node('p','','No findings at this level.'));
-      const b = node('button','','Show all'); b.type = 'button';
-      b.addEventListener('click', () => setRisk('', true));
+      const b = node('button','','Show all'); b.type='button'; b.addEventListener('click', () => setRisk('', true));
       e.appendChild(b); findingsEl.appendChild(e);
     }
   }
-
-  function readUrl(){
-    const p = new URL(window.location.href);
-    risk = p.searchParams.get('risk') || '';
-    Array.from(controls.children).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === risk)));
-  }
-
+  function readUrl(){ risk = new URL(window.location.href).searchParams.get('risk') || '';
+    Array.from(controls.children).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === risk))); }
   window.addEventListener('popstate', () => { readUrl(); apply(false); });
-  fetch('sample-report-data.json')
-    .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  fetch('sample-report-data.json').then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(json => { data = json; readUrl(); render(); })
-    .catch(err => { statusEl.textContent = '';
-      findingsEl.appendChild(node('p','', 'Could not load sample-report-data.json: ' + err.message)); });
+    .catch(err => { statusEl.textContent=''; findingsEl.appendChild(node('p','','Could not load sample-report-data.json: '+err.message)); });
 })();
 </script>
 </body>

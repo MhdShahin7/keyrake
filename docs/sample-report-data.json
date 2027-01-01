@@ -5,11 +5,19 @@
     "version": "0.1.0"
   },
   "repo_root": "<demo-repo>",
-  "head": "0b0373135b2c2427940ed01afd938559b1af20f3",
+  "head": "cbb3f271a31d99093999d15994e2dff624dd474e",
   "shallow": false,
+  "dangling": false,
+  "cache_hits": 0,
+  "suppressed": {
+    "placeholder": 0,
+    "doc_example": 0,
+    "inline": 0,
+    "ignore_file": 0
+  },
   "scanned_objects": 10,
   "scanned_blobs": 4,
-  "duration_s": 8.642,
+  "duration_s": 2.214,
   "counts": {
     "Critical": 1,
     "High": 3,
@@ -37,13 +45,13 @@
         "Reachable from legacy/stripe, main; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
         "If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
       ],
-      "introduced_commit": "0b0373135b2c2427940ed01afd938559b1af20f3",
-      "introduced_date": "2027-01-01T23:48:37+05:30",
+      "introduced_commit": "cbb3f271a31d99093999d15994e2dff624dd474e",
+      "introduced_date": "2027-01-02T01:29:28+05:30",
       "introduced_author": "KeyRake Demo",
       "introduced_subject": "remove hardcoded secrets from current tree",
       "commit_url": "",
       "commits": [
-        "0b0373135b2c2427940ed01afd938559b1af20f3"
+        "cbb3f271a31d99093999d15994e2dff624dd474e"
       ],
       "commit_count": 1,
       "branches": [
@@ -75,14 +83,14 @@
         "Reachable from legacy/stripe, main, v0.1.0; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
         "If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
       ],
-      "introduced_commit": "6097d28f902fb739421ea6b40ce1132e8442f51e",
-      "introduced_date": "2027-01-01T23:48:36+05:30",
+      "introduced_commit": "9397d91cfa61aed327d70aee2400b77ab187e577",
+      "introduced_date": "2027-01-02T01:29:28+05:30",
       "introduced_author": "KeyRake Demo",
       "introduced_subject": "add application config with hardcoded credentials",
       "commit_url": "",
       "commits": [
-        "0b0373135b2c2427940ed01afd938559b1af20f3",
-        "6097d28f902fb739421ea6b40ce1132e8442f51e"
+        "cbb3f271a31d99093999d15994e2dff624dd474e",
+        "9397d91cfa61aed327d70aee2400b77ab187e577"
       ],
       "commit_count": 2,
       "branches": [
@@ -116,14 +124,14 @@
         "Reachable from legacy/stripe, main, v0.1.0; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
         "If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
       ],
-      "introduced_commit": "6097d28f902fb739421ea6b40ce1132e8442f51e",
-      "introduced_date": "2027-01-01T23:48:36+05:30",
+      "introduced_commit": "9397d91cfa61aed327d70aee2400b77ab187e577",
+      "introduced_date": "2027-01-02T01:29:28+05:30",
       "introduced_author": "KeyRake Demo",
       "introduced_subject": "add application config with hardcoded credentials",
       "commit_url": "",
       "commits": [
-        "0b0373135b2c2427940ed01afd938559b1af20f3",
-        "6097d28f902fb739421ea6b40ce1132e8442f51e"
+        "cbb3f271a31d99093999d15994e2dff624dd474e",
+        "9397d91cfa61aed327d70aee2400b77ab187e577"
       ],
       "commit_count": 2,
       "branches": [
@@ -157,13 +165,13 @@
         "Reachable from legacy/stripe; force-push all branches/tags and tell collaborators to re-clone. Forks and GitHub cached commits may still hold the object.",
         "If the repository was public, treat the secret as compromised regardless of purge; check the provider's audit log and re-run `keyrake scan .` to verify."
       ],
-      "introduced_commit": "61a4cf94782e90bf98e8863c4b5e5507579811ec",
-      "introduced_date": "2027-01-01T23:48:38+05:30",
+      "introduced_commit": "dd07d2e39e498a7005789646b44798df4d524d59",
+      "introduced_date": "2027-01-02T01:29:28+05:30",
       "introduced_author": "KeyRake Demo",
       "introduced_subject": "add legacy billing integration",
       "commit_url": "",
       "commits": [
-        "61a4cf94782e90bf98e8863c4b5e5507579811ec"
+        "dd07d2e39e498a7005789646b44798df4d524d59"
       ],
       "commit_count": 1,
       "branches": [
